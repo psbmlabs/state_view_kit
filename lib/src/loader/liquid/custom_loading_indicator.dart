@@ -65,7 +65,7 @@ class CustomLoadingIndicator extends StatefulWidget {
   /// Optional secondary liquid wave gradient color.
   final Color? secondaryColor;
 
-  /// Centered letter (e.g. "P", "ק").
+  /// Centered text, maximum 2 characters (e.g. "P", "PB").
   final String? letter;
 
   /// Visual theme configuration. If provided, direct color parameters override individual theme fields.
@@ -169,7 +169,7 @@ class _CustomLoadingIndicatorState extends State<CustomLoadingIndicator>
     super.initState();
     _effectController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: const Duration(milliseconds: 2200),
     );
     _progressController = AnimationController(vsync: this);
 
@@ -186,7 +186,7 @@ class _CustomLoadingIndicatorState extends State<CustomLoadingIndicator>
   /// Phase 1: Sprint 0 → 65% in 500ms (easeOut).
   void _startSprint() {
     _phase = _LoadingPhase.sprint;
-    _progressController.duration = const Duration(milliseconds: 500);
+    _progressController.duration = const Duration(milliseconds: 700);
     _progressController.forward(from: 0.0).then((_) {
       if (mounted && _phase == _LoadingPhase.sprint) {
         _startCrawl();
@@ -200,7 +200,7 @@ class _CustomLoadingIndicatorState extends State<CustomLoadingIndicator>
   /// Phase 2: Crawl 65 → 92% over ~10s (decelerate — barely moves).
   void _startCrawl() {
     _phase = _LoadingPhase.crawl;
-    _progressController.duration = const Duration(milliseconds: 10000);
+    _progressController.duration = const Duration(milliseconds: 15000);
     _progressController.forward(from: 0.0);
     // No .then() — crawl runs until interrupted by completion.
   }
@@ -234,14 +234,15 @@ class _CustomLoadingIndicatorState extends State<CustomLoadingIndicator>
         return 0.0;
       case _LoadingPhase.sprint:
         // 0 → 0.65
-        return 0.65 * Curves.easeOut.transform(_progressController.value);
+        return 0.70 * Curves.easeOutCubic.transform(_progressController.value);
       case _LoadingPhase.crawl:
         // 0.65 → 0.92 (asymptotically)
-        return 0.65 + 0.27 * Curves.decelerate.transform(_progressController.value);
+        // linear, slow and steady
+        return 0.70 + 0.23 * _progressController.value;
       case _LoadingPhase.completing:
         // _completionStartProgress → 1.0
         return _completionStartProgress +
-            (1.0 - _completionStartProgress) * Curves.easeOut.transform(_progressController.value);
+            (1.0 - _completionStartProgress) * Curves.easeInOut.transform(_progressController.value);
       case _LoadingPhase.done:
         return 1.0;
     }
@@ -367,7 +368,7 @@ class _CustomLoadingIndicatorState extends State<CustomLoadingIndicator>
                     TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: effectiveTheme.filledLetterColor.withValues(alpha: 0.9),
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
                       letterSpacing: 0.4,
                     ),
               ),

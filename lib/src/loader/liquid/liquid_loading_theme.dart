@@ -17,7 +17,7 @@ class CustomLoadingTheme {
   /// Outer perimeter track ring color.
   final Color trackColor;
 
-  /// Letter rendered at the center ("P", "ק", etc.).
+  /// Text rendered at the center. Maximum 2 characters (extra are ignored).
   final String letter;
 
   /// Color of the letter before being covered by liquid.
@@ -44,7 +44,7 @@ class CustomLoadingTheme {
     this.accentColor = const Color(0xFFD4457A), // Muted rose — professional
     this.backgroundColor = const Color(0xFF0D0A14),
     this.trackColor = const Color(0x20FFFFFF),
-    this.letter = "ק",
+    this.letter = "P",
     this.unfilledLetterColor = const Color(0x35FFFFFF),
     this.filledLetterColor = Colors.white,
     this.size = 68.0,
@@ -79,7 +79,7 @@ class CustomLoadingTheme {
       accentColor: accentColor ?? effectivePrimary,
       backgroundColor: effectiveInner,
       trackColor: effectivePrimary.withValues(alpha: 0.22),
-      letter: letter ?? "ק",
+      letter: letter ?? "P",
       unfilledLetterColor: const Color(0x35FFFFFF),
       filledLetterColor: effectiveLetter,
       size: size ?? 68.0,
@@ -93,7 +93,7 @@ class CustomLoadingTheme {
     accentColor: const Color(0xFFB388FF),
     backgroundColor: const Color(0xFF0D0A14),
     trackColor: const Color(0x357C4DFF),
-    letter: letter ?? "ק",
+    letter: letter ?? "P",
     unfilledLetterColor: const Color(0x35E4EAF2),
     filledLetterColor: Colors.white,
     size: size ?? 68.0,
@@ -105,7 +105,7 @@ class CustomLoadingTheme {
     secondaryColor: const Color(0xFFF4DE93),
     accentColor: const Color(0xFFFF80AB),
     backgroundColor: const Color(0xFF140711),  
-    letter: letter ?? "ק",
+    letter: letter ?? "P",
     unfilledLetterColor: const Color(0x40FFFFFF),
     filledLetterColor: Colors.white,
     size: size ?? 68.0,
@@ -118,7 +118,7 @@ class CustomLoadingTheme {
     accentColor: const Color(0xFF90E0EF),
     backgroundColor: const Color(0xFF03101E),
     trackColor: const Color(0x350077B6),
-    letter: letter ?? "ק",
+    letter: letter ?? "P",
     unfilledLetterColor: const Color(0x35FFFFFF),
     filledLetterColor: Colors.white,
     size: size ?? 68.0,
@@ -222,7 +222,7 @@ class CustomLoadingTheme {
       secondaryColor: effectiveSecondary,
       backgroundColor: effectiveInner,
       filledLetterColor: effectiveLetter,
-      letter: letter ?? base.letter,
+      letter: (letter ?? base.letter).characters.take(2).toString(),
       size: size ?? base.size,
       trackColor: effectivePrimary.withValues(alpha: 0.22),
     );

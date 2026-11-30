@@ -1,5 +1,5 @@
 /// State View Kit - one widget to manage a whole screen's UI state.
-library;
+library state_view_kit;
 
 export 'src/view_status.dart';
 export 'src/state_view_config.dart';

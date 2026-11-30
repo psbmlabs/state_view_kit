@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^0.1.0
+  state_view_kit: ^2.1.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -187,7 +187,7 @@ void main() {
 `LoaderSource` describes the loader. Use it everywhere (`StateViewOptions.loader`, `AppLoader`, `LoaderOverlay`, `LoaderScope`).
 
 ```dart
-LoaderSource.liquid(letter: 'P', spinnerColor: Colors.orange)   // built-in liquid orb
+LoaderSource.liquid(letter: 'PB', spinnerColor: Colors.orange)  // built-in liquid orb (letter: max 2 characters)
 LoaderSource.lottie(asset: 'assets/loading.json')               // or url: '...'
 LoaderSource.svg(asset: 'assets/logo.svg', spin: true)          // or url: '...', tint: Colors.red
 LoaderSource.image(asset: 'assets/loading.gif')                 // png / jpg / gif / webp

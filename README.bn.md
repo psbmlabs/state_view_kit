@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^0.1.0
+  state_view_kit: ^2.1.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -34,7 +34,6 @@ dependencies:
   state_view_kit:
     git:
       url: https://github.com/psbmlabs/state_view_kit.git
-      ref: v2.0.0
 ```
 
 Local folder থেকে:
@@ -97,7 +96,9 @@ StateView<List<Product>>.status(
 // BLoC
 BlocBuilder<ProductBloc, ProductState>(
   builder: (context, state) => StateView<List<Product>>.status(
-    status: state.isLoading ? ViewStatus.loading : state.error != null ? ViewStatus.error : ViewStatus.success,
+    status: state.isLoading
+        ? ViewStatus.loading
+        : state.error != null ? ViewStatus.error : ViewStatus.success,
     data: state.products,
     error: state.error,
     onRetry: () => context.read<ProductBloc>().add(LoadProducts()),
@@ -186,7 +187,7 @@ void main() {
 `LoaderSource` দিয়ে loader-এর ধরন ঠিক করা হয়। এটি সব জায়গায় কাজ করে (`StateViewOptions.loader`, `AppLoader`, `LoaderOverlay`, `LoaderScope`)।
 
 ```dart
-LoaderSource.liquid(letter: 'P', spinnerColor: Colors.orange)   // built-in liquid orb
+LoaderSource.liquid(letter: 'PB', spinnerColor: Colors.orange)  // built-in liquid orb (letter সর্বোচ্চ ২ অক্ষর)
 LoaderSource.lottie(asset: 'assets/loading.json')               // অথবা url: '...'
 LoaderSource.svg(asset: 'assets/logo.svg', spin: true)          // অথবা url: '...', tint: Colors.red
 LoaderSource.image(asset: 'assets/loading.gif')                 // png / jpg / gif / webp

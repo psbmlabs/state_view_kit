@@ -24,7 +24,7 @@ class AppLoader extends StatelessWidget {
   const AppLoader({
     super.key,
     this.source,
-    this.size = 68,
+    this.size = 80,
     this.message,
     this.messageStyle,
     this.isCompleting = false,
