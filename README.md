@@ -1,0 +1,273 @@
+# state_view_kit
+
+**One widget to manage a whole screen's UI state.**
+
+`StateView` handles every state of a data screen for you:
+
+- Loading skeleton (shimmer) or a custom loader
+- Empty state
+- Error state
+- Offline state (auto-detected)
+- Success state
+- Retry button (and auto-retry when the connection returns)
+- Animated transitions between all states
+
+It works with **Future, Stream, Provider, BLoC, Riverpod** (or anything else) - the package has no state-management dependency.
+
+It also ships a **custom loader** that can be a liquid orb, **Lottie, SVG, image/GIF** or any widget, with a full-screen overlay.
+
+---
+
+## Installation
+
+Add to `pubspec.yaml`:
+
+```yaml
+dependencies:
+  state_view_kit: ^0.1.0
+```
+
+From GitHub (before it is on pub.dev):
+
+```yaml
+dependencies:
+  state_view_kit:
+    git:
+      url: https://github.com/psbmlabs/state_view_kit.git
+```
+
+From a local folder:
+
+```yaml
+dependencies:
+  state_view_kit:
+    path: ../state_view_kit
+```
+
+Then run `flutter pub get` and import:
+
+```dart
+import 'package:state_view_kit/state_view_kit.dart';
+```
+
+Requires Flutter >= 3.27 (uses `Color.withValues`).
+
+---
+
+## Quick start
+
+### 1. Future
+
+```dart
+StateView<List<Product>>.future(
+  future: () => repo.fetchProducts(),          // called again on retry
+  builder: (context, products) => ProductList(products),
+)
+```
+
+Empty lists/maps/strings automatically show the **empty** state. Exceptions show **error** (or **offline** if there is no connection).
+
+### 2. Stream
+
+```dart
+StateView<List<Message>>.stream(
+  stream: chatStream,                           // keep it stable, do not create in build()
+  builder: (context, messages) => ChatList(messages),
+)
+```
+
+### 3. Provider / BLoC / Riverpod / anything (`.status`)
+
+You keep your own state, just describe it:
+
+```dart
+// Provider
+final vm = context.watch<ProductViewModel>();
+StateView<List<Product>>.status(
+  status: vm.status,                            // ViewStatus.loading/success/empty/error/offline
+  data: vm.products,
+  error: vm.error,
+  onRetry: vm.load,
+  builder: (context, items) => ProductList(items),
+)
+```
+
+```dart
+// BLoC
+BlocBuilder<ProductBloc, ProductState>(
+  builder: (context, state) => StateView<List<Product>>.status(
+    status: state.isLoading
+        ? ViewStatus.loading
+        : state.error != null ? ViewStatus.error : ViewStatus.success,
+    data: state.products,
+    error: state.error,
+    onRetry: () => context.read<ProductBloc>().add(LoadProducts()),
+    builder: (context, items) => ProductList(items),
+  ),
+)
+```
+
+```dart
+// Riverpod (AsyncValue)
+final async = ref.watch(productsProvider);
+return StateView<List<Product>>.status(
+  status: async.when(
+    loading: () => ViewStatus.loading,
+    error: (_, __) => ViewStatus.error,
+    data: (_) => ViewStatus.success,
+  ),
+  data: async.valueOrNull,
+  error: async.error,
+  onRetry: () => ref.invalidate(productsProvider),
+  builder: (context, items) => ProductList(items),
+);
+```
+
+---
+
+## Customizing (`StateViewOptions`)
+
+Create one options object and reuse it on many screens:
+
+```dart
+const options = StateViewOptions(
+  loadingStyle: LoadingStyle.loader,            // or LoadingStyle.shimmer (default)
+  emptyTitle: 'No products found',
+  emptyIcon: Icons.shopping_bag_outlined,
+  errorTitle: 'Could not load products',
+  retryLabel: 'Try again',
+);
+
+StateView<List<Product>>.future(
+  future: repo.fetchProducts,
+  options: options,
+  builder: (context, items) => ProductList(items),
+);
+```
+
+Every state can be fully replaced: `loadingBuilder`, `emptyBuilder`, `errorBuilder`, `offlineBuilder`.
+
+### Shimmer skeletons
+
+```dart
+StateViewOptions(skeleton: ShimmerGrid(crossAxisCount: 2))   // ShimmerList is the default
+
+// your own skeleton - use ShimmerBox only, StateView adds the shimmer
+StateViewOptions(
+  skeleton: Column(children: [
+    ShimmerBox(width: double.infinity, height: 180, radius: 16),
+    SizedBox(height: 12),
+    ShimmerBox(width: 200),
+  ]),
+)
+```
+
+You can also use `Shimmer(child: ...)` on its own anywhere.
+
+### Global defaults
+
+```dart
+void main() {
+  StateViewConfig.configure(
+    navigatorKey: navigatorKey,                 // for LoaderOverlay without context
+    defaultLoadingStyle: LoadingStyle.shimmer,
+    defaultLoader: LoaderSource.lottie(asset: 'assets/loading.json'),
+    primaryColor: Colors.deepOrange,
+    emptyTitle: 'Nothing here yet',
+    retryLabel: 'Retry',
+  );
+  runApp(const MyApp());
+}
+```
+
+---
+
+## Custom loader (image / SVG / Lottie / liquid)
+
+`LoaderSource` describes the loader. Use it everywhere (`StateViewOptions.loader`, `AppLoader`, `LoaderOverlay`, `LoaderScope`).
+
+```dart
+LoaderSource.liquid(letter: 'P', spinnerColor: Colors.orange)   // built-in liquid orb
+LoaderSource.lottie(asset: 'assets/loading.json')               // or url: '...'
+LoaderSource.svg(asset: 'assets/logo.svg', spin: true)          // or url: '...', tint: Colors.red
+LoaderSource.image(asset: 'assets/loading.gif')                 // png / jpg / gif / webp
+LoaderSource.widget(const CircularProgressIndicator())          // anything
+```
+
+Declare your assets in `pubspec.yaml`:
+
+```yaml
+flutter:
+  assets:
+    - assets/loading.json
+    - assets/logo.svg
+    - assets/loading.gif
+```
+
+### Inline loader
+
+```dart
+AppLoader(
+  source: LoaderSource.lottie(asset: 'assets/loading.json'),
+  size: 90,
+  message: 'Loading...',
+)
+```
+
+### Full-screen overlay
+
+Set the navigator key once (only needed when you call without a context):
+
+```dart
+final navigatorKey = GlobalKey<NavigatorState>();
+
+MaterialApp(navigatorKey: navigatorKey, ...);
+StateViewConfig.configure(navigatorKey: navigatorKey);
+```
+
+Then:
+
+```dart
+LoaderOverlay.set(true);                         // show
+await api.submit();
+LoaderOverlay.set(false);                        // hide
+
+LoaderOverlay.show(
+  message: 'Saving...',
+  source: LoaderSource.svg(asset: 'assets/logo.svg', spin: true),
+);
+LoaderOverlay.hide();
+```
+
+### Wrap a page
+
+```dart
+LoaderScope(
+  isLoading: vm.isSaving,
+  message: 'Saving...',
+  child: const CheckoutPage(),
+)
+```
+
+---
+
+## When to use what
+
+| You have                          | Use                                |
+|-----------------------------------|------------------------------------|
+| A `Future` fetch                  | `StateView.future`                 |
+| A `Stream`                        | `StateView.stream`                 |
+| Provider / BLoC / Riverpod / GetX | `StateView.status`                 |
+| Button/submit blocking the screen | `LoaderOverlay` or `LoaderScope`   |
+| Only a placeholder skeleton       | `Shimmer`, `ShimmerList/Grid/Box`  |
+| Only a custom spinner             | `AppLoader`                        |
+
+## Notes
+
+- Offline detection uses `connectivity_plus`. It tells you whether a network interface is available, not that the server is reachable.
+- `StateView.stream` re-subscribes on retry, so use a broadcast stream (or a stream that can be listened to again).
+- The shimmer skeleton must be made of opaque shapes (`ShimmerBox` does this).
+
+## License
+
+MIT

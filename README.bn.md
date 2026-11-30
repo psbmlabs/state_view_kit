@@ -1,0 +1,273 @@
+# state_view_kit (বাংলা গাইড)
+
+**একটি widget দিয়ে পুরো screen-এর UI state manage করুন।**
+
+`StateView` একটি data screen-এর সব state নিজেই handle করে:
+
+- Loading skeleton (shimmer) অথবা custom loader
+- Empty state
+- Error state
+- Offline state (নিজে থেকেই detect করে)
+- Success state
+- Retry button (internet ফিরলে auto-retry-ও হয়)
+- সব state-এর মধ্যে animated transition
+
+এটি **Future, Stream, Provider, BLoC, Riverpod** - সব architecture-এর সাথে কাজ করে। প্যাকেজে কোনো state-management dependency নেই।
+
+সাথে আছে **custom loader**, যেটা liquid orb, **Lottie, SVG, image/GIF** অথবা যেকোনো widget হতে পারে, এবং full-screen overlay।
+
+---
+
+## ইনস্টল করার নিয়ম
+
+`pubspec.yaml`-এ যোগ করুন:
+
+```yaml
+dependencies:
+  state_view_kit: ^0.1.0
+```
+
+pub.dev-এ publish করার আগে GitHub থেকে:
+
+```yaml
+dependencies:
+  state_view_kit:
+    git:
+      url: https://github.com/psbmlabs/state_view_kit.git
+```
+
+Local folder থেকে:
+
+```yaml
+dependencies:
+  state_view_kit:
+    path: ../state_view_kit
+```
+
+তারপর `flutter pub get` চালান এবং import করুন:
+
+```dart
+import 'package:state_view_kit/state_view_kit.dart';
+```
+
+Flutter >= 3.27 লাগবে (`Color.withValues` ব্যবহার করা হয়েছে)।
+
+---
+
+## দ্রুত শুরু
+
+### ১. Future
+
+```dart
+StateView<List<Product>>.future(
+  future: () => repo.fetchProducts(),          // retry করলে আবার call হবে
+  builder: (context, products) => ProductList(products),
+)
+```
+
+List/Map/String খালি হলে নিজে থেকেই **empty** state দেখাবে। Exception হলে **error** দেখাবে (internet না থাকলে **offline**)।
+
+### ২. Stream
+
+```dart
+StateView<List<Message>>.stream(
+  stream: chatStream,                           // stable রাখুন, build()-এর ভেতরে বানাবেন না
+  builder: (context, messages) => ChatList(messages),
+)
+```
+
+### ৩. Provider / BLoC / Riverpod (`.status`)
+
+State আপনার নিজের কাছেই থাকে, শুধু বর্তমান অবস্থা জানিয়ে দিন:
+
+```dart
+// Provider
+final vm = context.watch<ProductViewModel>();
+StateView<List<Product>>.status(
+  status: vm.status,                            // ViewStatus.loading/success/empty/error/offline
+  data: vm.products,
+  error: vm.error,
+  onRetry: vm.load,
+  builder: (context, items) => ProductList(items),
+)
+```
+
+```dart
+// BLoC
+BlocBuilder<ProductBloc, ProductState>(
+  builder: (context, state) => StateView<List<Product>>.status(
+    status: state.isLoading
+        ? ViewStatus.loading
+        : state.error != null ? ViewStatus.error : ViewStatus.success,
+    data: state.products,
+    error: state.error,
+    onRetry: () => context.read<ProductBloc>().add(LoadProducts()),
+    builder: (context, items) => ProductList(items),
+  ),
+)
+```
+
+```dart
+// Riverpod (AsyncValue)
+final async = ref.watch(productsProvider);
+return StateView<List<Product>>.status(
+  status: async.when(
+    loading: () => ViewStatus.loading,
+    error: (_, __) => ViewStatus.error,
+    data: (_) => ViewStatus.success,
+  ),
+  data: async.valueOrNull,
+  error: async.error,
+  onRetry: () => ref.invalidate(productsProvider),
+  builder: (context, items) => ProductList(items),
+);
+```
+
+---
+
+## Customize করা (`StateViewOptions`)
+
+একটা options object বানিয়ে অনেক screen-এ reuse করতে পারেন:
+
+```dart
+const options = StateViewOptions(
+  loadingStyle: LoadingStyle.loader,            // অথবা LoadingStyle.shimmer (default)
+  emptyTitle: 'কোনো পণ্য পাওয়া যায়নি',
+  emptyIcon: Icons.shopping_bag_outlined,
+  errorTitle: 'পণ্য লোড করা যায়নি',
+  retryLabel: 'আবার চেষ্টা করুন',
+);
+
+StateView<List<Product>>.future(
+  future: repo.fetchProducts,
+  options: options,
+  builder: (context, items) => ProductList(items),
+);
+```
+
+প্রতিটি state পুরোপুরি বদলানো যায়: `loadingBuilder`, `emptyBuilder`, `errorBuilder`, `offlineBuilder`।
+
+### Shimmer skeleton
+
+```dart
+StateViewOptions(skeleton: ShimmerGrid(crossAxisCount: 2))   // default হলো ShimmerList
+
+// নিজের skeleton - শুধু ShimmerBox ব্যবহার করুন, shimmer effect StateView নিজেই দেবে
+StateViewOptions(
+  skeleton: Column(children: [
+    ShimmerBox(width: double.infinity, height: 180, radius: 16),
+    SizedBox(height: 12),
+    ShimmerBox(width: 200),
+  ]),
+)
+```
+
+`Shimmer(child: ...)` আলাদাভাবে যেকোনো জায়গায়ও ব্যবহার করা যায়।
+
+### Global default সেট করা
+
+```dart
+void main() {
+  StateViewConfig.configure(
+    navigatorKey: navigatorKey,                 // context ছাড়া LoaderOverlay চালাতে
+    defaultLoadingStyle: LoadingStyle.shimmer,
+    defaultLoader: LoaderSource.lottie(asset: 'assets/loading.json'),
+    primaryColor: Colors.deepOrange,
+    emptyTitle: 'এখানে কিছু নেই',
+    retryLabel: 'আবার চেষ্টা করুন',
+  );
+  runApp(const MyApp());
+}
+```
+
+---
+
+## Custom loader (image / SVG / Lottie / liquid)
+
+`LoaderSource` দিয়ে loader-এর ধরন ঠিক করা হয়। এটি সব জায়গায় কাজ করে (`StateViewOptions.loader`, `AppLoader`, `LoaderOverlay`, `LoaderScope`)।
+
+```dart
+LoaderSource.liquid(letter: 'P', spinnerColor: Colors.orange)   // built-in liquid orb
+LoaderSource.lottie(asset: 'assets/loading.json')               // অথবা url: '...'
+LoaderSource.svg(asset: 'assets/logo.svg', spin: true)          // অথবা url: '...', tint: Colors.red
+LoaderSource.image(asset: 'assets/loading.gif')                 // png / jpg / gif / webp
+LoaderSource.widget(const CircularProgressIndicator())          // যেকোনো widget
+```
+
+`pubspec.yaml`-এ asset declare করতে ভুলবেন না:
+
+```yaml
+flutter:
+  assets:
+    - assets/loading.json
+    - assets/logo.svg
+    - assets/loading.gif
+```
+
+### Inline loader
+
+```dart
+AppLoader(
+  source: LoaderSource.lottie(asset: 'assets/loading.json'),
+  size: 90,
+  message: 'লোড হচ্ছে...',
+)
+```
+
+### Full-screen overlay
+
+একবার navigator key সেট করুন (context ছাড়া call করলে দরকার):
+
+```dart
+final navigatorKey = GlobalKey<NavigatorState>();
+
+MaterialApp(navigatorKey: navigatorKey, ...);
+StateViewConfig.configure(navigatorKey: navigatorKey);
+```
+
+তারপর:
+
+```dart
+LoaderOverlay.set(true);                         // দেখান
+await api.submit();
+LoaderOverlay.set(false);                        // লুকান
+
+LoaderOverlay.show(
+  message: 'সেভ হচ্ছে...',
+  source: LoaderSource.svg(asset: 'assets/logo.svg', spin: true),
+);
+LoaderOverlay.hide();
+```
+
+### পুরো page wrap করা
+
+```dart
+LoaderScope(
+  isLoading: vm.isSaving,
+  message: 'সেভ হচ্ছে...',
+  child: const CheckoutPage(),
+)
+```
+
+---
+
+## কোনটা কখন ব্যবহার করবেন
+
+| আপনার যা আছে                        | যা ব্যবহার করবেন                    |
+|-------------------------------------|-------------------------------------|
+| `Future` fetch                      | `StateView.future`                  |
+| `Stream`                            | `StateView.stream`                  |
+| Provider / BLoC / Riverpod / GetX   | `StateView.status`                  |
+| Submit করার সময় screen block করা   | `LoaderOverlay` বা `LoaderScope`    |
+| শুধু placeholder skeleton           | `Shimmer`, `ShimmerList/Grid/Box`   |
+| শুধু custom spinner                 | `AppLoader`                         |
+
+## জেনে রাখুন
+
+- Offline detection-এ `connectivity_plus` ব্যবহার হয়েছে। এটি শুধু বলে network interface আছে কি না, server যে reachable তা নয়।
+- `StateView.stream` retry করলে আবার subscribe করে, তাই broadcast stream (বা যে stream আবার listen করা যায়) ব্যবহার করুন।
+- Shimmer skeleton অবশ্যই opaque shape দিয়ে বানাতে হবে (`ShimmerBox` তা-ই করে)।
+
+## License
+
+MIT

@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+
+import 'loader/loader_source.dart';
+import 'view_status.dart';
+
+/// Global defaults for the whole package. Call [StateViewConfig.configure]
+/// once (for example in `main()`).
+class StateViewConfig {
+  StateViewConfig._();
+
+  /// Needed only for [LoaderOverlay] calls without a `BuildContext`.
+  /// Pass the same key to `MaterialApp(navigatorKey: ...)`.
+  static GlobalKey<NavigatorState>? navigatorKey;
+
+  static LoaderSource defaultLoader = LoaderSource.liquid();
+  static LoadingStyle defaultLoadingStyle = LoadingStyle.shimmer;
+  static Color primaryColor = const Color(0xFF6C5CE7);
+
+  static String emptyTitle = 'Nothing here yet';
+  static String emptyMessage = 'There is no data to show right now.';
+  static String errorTitle = 'Something went wrong';
+  static String errorMessage = 'Please try again.';
+  static String offlineTitle = 'You are offline';
+  static String offlineMessage = 'Check your internet connection and try again.';
+  static String retryLabel = 'Retry';
+
+  static void configure({
+    GlobalKey<NavigatorState>? navigatorKey,
+    LoaderSource? defaultLoader,
+    LoadingStyle? defaultLoadingStyle,
+    Color? primaryColor,
+    String? emptyTitle,
+    String? emptyMessage,
+    String? errorTitle,
+    String? errorMessage,
+    String? offlineTitle,
+    String? offlineMessage,
+    String? retryLabel,
+  }) {
+    if (navigatorKey != null) StateViewConfig.navigatorKey = navigatorKey;
+    if (defaultLoader != null) StateViewConfig.defaultLoader = defaultLoader;
+    if (defaultLoadingStyle != null) {
+      StateViewConfig.defaultLoadingStyle = defaultLoadingStyle;
+    }
+    if (primaryColor != null) StateViewConfig.primaryColor = primaryColor;
+    if (emptyTitle != null) StateViewConfig.emptyTitle = emptyTitle;
+    if (emptyMessage != null) StateViewConfig.emptyMessage = emptyMessage;
+    if (errorTitle != null) StateViewConfig.errorTitle = errorTitle;
+    if (errorMessage != null) StateViewConfig.errorMessage = errorMessage;
+    if (offlineTitle != null) StateViewConfig.offlineTitle = offlineTitle;
+    if (offlineMessage != null) StateViewConfig.offlineMessage = offlineMessage;
+    if (retryLabel != null) StateViewConfig.retryLabel = retryLabel;
+  }
+}
