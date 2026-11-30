@@ -96,9 +96,7 @@ StateView<List<Product>>.status(
 // BLoC
 BlocBuilder<ProductBloc, ProductState>(
   builder: (context, state) => StateView<List<Product>>.status(
-    status: state.isLoading
-        ? ViewStatus.loading
-        : state.error != null ? ViewStatus.error : ViewStatus.success,
+    status: state.isLoading ? ViewStatus.loading : state.error != null ? ViewStatus.error : ViewStatus.success,
     data: state.products,
     error: state.error,
     onRetry: () => context.read<ProductBloc>().add(LoadProducts()),
