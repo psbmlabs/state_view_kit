@@ -34,6 +34,7 @@ dependencies:
   state_view_kit:
     git:
       url: https://github.com/psbmlabs/state_view_kit.git
+      ref: v2.0.0
 ```
 
 Local folder থেকে:
