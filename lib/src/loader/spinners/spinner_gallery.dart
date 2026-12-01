@@ -7,6 +7,7 @@ import 'spinner_loader.dart';
 import 'spinner_type.dart';
 
 /// A scrollable preview of every loader. Tap a tile to copy its code.
+/// Tiles are built lazily, so only the visible ones animate.
 ///
 /// ```dart
 /// Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
@@ -25,67 +26,98 @@ class SpinnerGallery extends StatelessWidget {
     this.crossAxisCount = 3,
   });
 
-  static const _families = ['Dots', 'Rings', 'Bars', 'Shapes', 'Special', 'Fun'];
+  static const _families = [
+    'Dots',
+    'Rings',
+    'Bars',
+    'Shapes',
+    'Gears',
+    'Special',
+    'Fun',
+  ];
+
+  SliverGridDelegate get _delegate => SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+      );
 
   @override
   Widget build(BuildContext context) {
-    final children = <Widget>[];
+    final total = SpinnerType.values.length + (showOrbs ? 2 : 0);
+    final slivers = <Widget>[
+      _header(context, '$total loaders - tap a tile to copy its code'),
+    ];
 
     if (showOrbs) {
-      children.add(_header(context, 'Orbs (2)'));
-      children.add(_grid([
-        _Tile(
-          label: 'LoaderSource.liquid',
-          code: "LoaderSource.liquid(letter: 'PB')",
-          child: AppLoader(
-              source: LoaderSource.liquid(letter: 'PB', spinnerColor: color),
-              size: 58),
-        ),
-        _Tile(
-          label: 'LoaderSource.watch',
-          code: "LoaderSource.watch(letter: 'PB')",
-          child: AppLoader(
-              source: LoaderSource.watch(letter: 'PB', spinnerColor: color),
-              size: 58),
-        ),
-      ]));
+      slivers.add(_header(context, 'Orbs (2)'));
+      slivers.add(SliverGrid(
+        gridDelegate: _delegate,
+        delegate: SliverChildListDelegate([
+          _Tile(
+            label: 'LoaderSource.liquid',
+            code: "LoaderSource.liquid(letter: 'PB')",
+            child: AppLoader(
+                source: LoaderSource.liquid(letter: 'PB', spinnerColor: color),
+                size: 58),
+          ),
+          _Tile(
+            label: 'LoaderSource.watch',
+            code: "LoaderSource.watch(letter: 'PB')",
+            child: AppLoader(
+                source: LoaderSource.watch(letter: 'PB', spinnerColor: color),
+                size: 58),
+          ),
+        ]),
+      ));
     }
 
     for (final f in _families) {
       final types = SpinnerType.values.where((t) => t.family == f).toList();
-      children.add(_header(context, '$f (${types.length})'));
-      children.add(_grid([
-        for (final t in types)
-          _Tile(
-            label: t.name,
-            code: 'LoaderSource.spinner(SpinnerType.${t.name})',
-            onTap: onSelected == null ? null : () => onSelected!(t),
-            child: SpinnerLoader(type: t, size: 54, color: color),
-          ),
-      ]));
+      if (types.isEmpty) continue;
+      slivers.add(_header(context, '$f (${types.length})'));
+      slivers.add(SliverGrid(
+        gridDelegate: _delegate,
+        delegate: SliverChildBuilderDelegate(
+          (context, i) {
+            final t = types[i];
+            return _Tile(
+              label: t.name,
+              code: 'LoaderSource.spinner(SpinnerType.${t.name})',
+              onTap: onSelected == null ? null : () => onSelected!(t),
+              child: SpinnerLoader(type: t, size: 54, color: color),
+            );
+          },
+          childCount: types.length,
+        ),
+      ));
     }
 
-    return ListView(padding: const EdgeInsets.all(12), children: children);
+    return CustomScrollView(
+      slivers: [
+        for (final w in slivers)
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            sliver: w is SliverGrid || w is SliverToBoxAdapter
+                ? w
+                : SliverToBoxAdapter(child: w),
+          ),
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+      ],
+    );
   }
 
-  Widget _header(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-        child: Text(
-          text,
-          style: Theme.of(context)
-              .textTheme
-              .titleSmall
-              ?.copyWith(fontWeight: FontWeight.w800),
+  Widget _header(BuildContext context, String text) => SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+          child: Text(
+            text,
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
         ),
-      );
-
-  Widget _grid(List<Widget> tiles) => GridView.count(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: crossAxisCount,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        children: tiles,
       );
 }
 

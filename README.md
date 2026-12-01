@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.0.0
+  state_view_kit: ^3.1.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -213,18 +213,21 @@ LoaderSource.watch(letter: 'P')     // clockwise watch fill
 
 The center `letter` takes **any text, maximum 2 characters** (extra characters are ignored). Colors: `spinnerColor`, `secondaryColor`, `letterColor`, `innerColor`, or a whole `OrbTheme` (`OrbTheme.neon()`, `.brand()`, `.ocean()`, `.emerald()`, `.sunset()`). Set a global default with `OrbTheme.setActiveTheme(...)`.
 
-### 40 built-in spinners
+### 109 built-in spinners
 
 ```dart
 LoaderSource.spinner(SpinnerType.ringComet, color: Colors.orange)
 SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 ```
 
-**Dots (8)**: `dotsBounce`, `dotsWave`, `dotsOrbit`, `dotsRingPulse`, `dotsTriangle`, `dotsSwap`, `dotsGrid`, `dotsSpiral`  
-**Rings (9)**: `ringArc`, `ringDual`, `ringTriple`, `ringSweep`, `ringRipple`, `ringBreath`, `ringDash`, `ringComet`, `ringHalo`  
-**Bars (6)**: `barsEqualizer`, `barsFade`, `barsWave`, `barsMiddle`, `barsProgress`, `barsStagger`  
-**Shapes (7)**: `squareFlip`, `blocksShuffle`, `blocksWave`, `squareMorph`, `hexagonTrace`, `triangleTrace`, `infinityTrace`  
-**Special (7)**: `heartBeat`, `wifiFade`, `ecgPulse`, `gearDouble`, `clockTick`, `atomOrbit`, `radar`  
+Every spinner is drawn natively in Flutter, so any color works and no asset is needed.
+
+**Dots (25)**: `dotsBounce`, `dotsWave`, `dotsOrbit`, `dotsRingPulse`, `dotsTriangle`, `dotsSwap`, `dotsGrid`, `dotsSpiral`, `dotsSizedRing`, `dotsFade`, `dotsScale`, `dotsDiagonal`, `dotsStretch`, `dotsSlide`, `dotsArc`, `dotsTail`, `dotsCluster`, `dotPulse`, `dotsBlink`, `dotsGridFade`, `dotsPendulum`, `circlesRingFade`, `circlesTriad`, `gooeyPair`, `gooeyOrbit`  
+**Rings (25)**: `ringArc`, `ringDual`, `ringTriple`, `ringSweep`, `ringRipple`, `ringBreath`, `ringDash`, `ringComet`, `ringHalo`, `arcThin`, `arcThick`, `ringTrack`, `ringOpen`, `ringHalf`, `ringFade`, `ringDot`, `arcsTwin`, `spiralArcs`, `ringsConcentric`, `target`, `ringGlow`, `ringOutline`, `barcodeRing`, `ringDashArc`, `ringWobble`  
+**Bars (15)**: `barsEqualizer`, `barsFade`, `barsWave`, `barsMiddle`, `barsProgress`, `barsStagger`, `barsGrow`, `barsThin`, `barsRects`, `barsAudio`, `barsJump`, `barsSlide`, `spokesThick`, `lineGrow`, `dashesBlink`  
+**Shapes (18)**: `squareFlip`, `blocksShuffle`, `blocksWave`, `squareMorph`, `hexagonTrace`, `triangleTrace`, `infinityTrace`, `blocks2x2`, `blocksPair`, `blocksTriple`, `blocksStairs`, `blocksGridPulse`, `squareSpin`, `diamondSpin`, `pinwheel`, `squareTrace`, `squareBounce`, `plusSpin`  
+**Gears (13)**: `gearDouble`, `gearFineRing`, `gearFineHub`, `gearFineSpokes`, `gearFineTarget`, `gearFineMesh`, `gearBoldHole`, `gearBoldDot`, `gearBoldRing`, `gearBoldSolid`, `gearStar`, `gearOutline`, `gearOutlineHub`  
+**Special (10)**: `heartBeat`, `heartsRow`, `wifiFade`, `wifiSolid`, `ecgPulse`, `ecgSoft`, `clockTick`, `clockSimple`, `atomOrbit`, `radar`  
 **Fun (3)**: `ballBounce`, `pacman`, `petals`  
 
 See them all live (tap a tile to copy its code):

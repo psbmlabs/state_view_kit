@@ -1,3 +1,12 @@
+## 3.1.0
+
+* 69 more spinners - now **109** in total (`SpinnerType`), inspired by the common loader shapes you see in
+  popular loader collections but drawn natively in Flutter (no assets, any color, animated).
+  New groups: more dots (gooey, pendulum, sized ring ...), arcs and rings (target, wobble, concentric ...),
+  bars (grow, audio, thin, spokes ...), blocks and shapes (stairs, pinwheel, diamond, plus ...),
+  **13 gears** and extra special ones (ecgSoft, heartsRow, wifiSolid, clockSimple).
+* `SpinnerGallery` now builds tiles lazily (only visible tiles animate) and groups: Dots, Rings, Bars, Shapes, Gears, Special, Fun.
+
 ## 3.0.0
 
 **New**

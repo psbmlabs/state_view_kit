@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.0.0
+  state_view_kit: ^3.1.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -213,18 +213,21 @@ LoaderSource.watch(letter: 'P')     // ঘড়ির কাঁটার দি
 
 মাঝের `letter`-এ **যেকোনো লেখা দেওয়া যায়, সর্বোচ্চ ২ অক্ষর** (বেশি দিলে বাকিগুলো বাদ যায়)। রঙ দিতে পারবেন `spinnerColor`, `secondaryColor`, `letterColor`, `innerColor` দিয়ে, অথবা পুরো `OrbTheme` দিয়ে (`OrbTheme.neon()`, `.brand()`, `.ocean()`, `.emerald()`, `.sunset()`)। সব জায়গার default ঠিক করতে `OrbTheme.setActiveTheme(...)`।
 
-### ৪০টি built-in spinner
+### 109টি built-in spinner
 
 ```dart
 LoaderSource.spinner(SpinnerType.ringComet, color: Colors.orange)
 SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 ```
 
-**Dots (8)**: `dotsBounce`, `dotsWave`, `dotsOrbit`, `dotsRingPulse`, `dotsTriangle`, `dotsSwap`, `dotsGrid`, `dotsSpiral`  
-**Rings (9)**: `ringArc`, `ringDual`, `ringTriple`, `ringSweep`, `ringRipple`, `ringBreath`, `ringDash`, `ringComet`, `ringHalo`  
-**Bars (6)**: `barsEqualizer`, `barsFade`, `barsWave`, `barsMiddle`, `barsProgress`, `barsStagger`  
-**Shapes (7)**: `squareFlip`, `blocksShuffle`, `blocksWave`, `squareMorph`, `hexagonTrace`, `triangleTrace`, `infinityTrace`  
-**Special (7)**: `heartBeat`, `wifiFade`, `ecgPulse`, `gearDouble`, `clockTick`, `atomOrbit`, `radar`  
+প্রতিটি spinner সরাসরি Flutter-এ আঁকা, তাই যেকোনো রঙ দেওয়া যায় এবং কোনো asset লাগে না।
+
+**Dots (25)**: `dotsBounce`, `dotsWave`, `dotsOrbit`, `dotsRingPulse`, `dotsTriangle`, `dotsSwap`, `dotsGrid`, `dotsSpiral`, `dotsSizedRing`, `dotsFade`, `dotsScale`, `dotsDiagonal`, `dotsStretch`, `dotsSlide`, `dotsArc`, `dotsTail`, `dotsCluster`, `dotPulse`, `dotsBlink`, `dotsGridFade`, `dotsPendulum`, `circlesRingFade`, `circlesTriad`, `gooeyPair`, `gooeyOrbit`  
+**Rings (25)**: `ringArc`, `ringDual`, `ringTriple`, `ringSweep`, `ringRipple`, `ringBreath`, `ringDash`, `ringComet`, `ringHalo`, `arcThin`, `arcThick`, `ringTrack`, `ringOpen`, `ringHalf`, `ringFade`, `ringDot`, `arcsTwin`, `spiralArcs`, `ringsConcentric`, `target`, `ringGlow`, `ringOutline`, `barcodeRing`, `ringDashArc`, `ringWobble`  
+**Bars (15)**: `barsEqualizer`, `barsFade`, `barsWave`, `barsMiddle`, `barsProgress`, `barsStagger`, `barsGrow`, `barsThin`, `barsRects`, `barsAudio`, `barsJump`, `barsSlide`, `spokesThick`, `lineGrow`, `dashesBlink`  
+**Shapes (18)**: `squareFlip`, `blocksShuffle`, `blocksWave`, `squareMorph`, `hexagonTrace`, `triangleTrace`, `infinityTrace`, `blocks2x2`, `blocksPair`, `blocksTriple`, `blocksStairs`, `blocksGridPulse`, `squareSpin`, `diamondSpin`, `pinwheel`, `squareTrace`, `squareBounce`, `plusSpin`  
+**Gears (13)**: `gearDouble`, `gearFineRing`, `gearFineHub`, `gearFineSpokes`, `gearFineTarget`, `gearFineMesh`, `gearBoldHole`, `gearBoldDot`, `gearBoldRing`, `gearBoldSolid`, `gearStar`, `gearOutline`, `gearOutlineHub`  
+**Special (10)**: `heartBeat`, `heartsRow`, `wifiFade`, `wifiSolid`, `ecgPulse`, `ecgSoft`, `clockTick`, `clockSimple`, `atomOrbit`, `radar`  
 **Fun (3)**: `ballBounce`, `pacman`, `petals`  
 
 সবগুলো একসাথে দেখতে (কোনো tile চাপলে তার code copy হবে):

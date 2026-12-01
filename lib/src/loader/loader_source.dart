@@ -10,7 +10,7 @@ enum LoaderType { liquid, watch, spinner, lottie, svg, image, widget }
 /// ```dart
 /// LoaderSource.liquid(letter: 'PB')                       // water orb
 /// LoaderSource.watch(letter: 'P')                         // clockwise fill
-/// LoaderSource.spinner(SpinnerType.ringComet)             // 40 spinners
+/// LoaderSource.spinner(SpinnerType.ringComet)             // 109 spinners
 /// LoaderSource.lottie(asset: 'assets/loading.json')
 /// LoaderSource.svg(asset: 'assets/logo.svg', spin: true)
 /// LoaderSource.image(asset: 'assets/loading.gif')
@@ -96,7 +96,7 @@ class LoaderSource {
         letter: letter,
       );
 
-  /// One of the 40 built-in animated spinners.
+  /// One of the 109 built-in animated spinners.
   factory LoaderSource.spinner(
     SpinnerType type, {
     Color? color,

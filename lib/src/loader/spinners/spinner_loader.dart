@@ -6,7 +6,7 @@ import 'spinner_registry.dart';
 import 'spinner_type.dart';
 import 'spinner_utils.dart';
 
-/// One of the 40 built-in animated spinners.
+/// One of the 109 built-in animated spinners.
 ///
 /// ```dart
 /// SpinnerLoader(type: SpinnerType.ringComet, color: Colors.orange)
