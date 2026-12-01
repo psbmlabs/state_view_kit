@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^2.1.0
+  state_view_kit: ^3.0.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -202,6 +202,35 @@ flutter:
     - assets/loading.json
     - assets/logo.svg
     - assets/loading.gif
+```
+
+### Orbs: water and watch
+
+```dart
+LoaderSource.liquid(letter: 'PB')   // water rising in a glass orb
+LoaderSource.watch(letter: 'P')     // clockwise watch fill
+```
+
+The center `letter` takes **any text, maximum 2 characters** (extra characters are ignored). Colors: `spinnerColor`, `secondaryColor`, `letterColor`, `innerColor`, or a whole `OrbTheme` (`OrbTheme.neon()`, `.brand()`, `.ocean()`, `.emerald()`, `.sunset()`). Set a global default with `OrbTheme.setActiveTheme(...)`.
+
+### 40 built-in spinners
+
+```dart
+LoaderSource.spinner(SpinnerType.ringComet, color: Colors.orange)
+SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
+```
+
+**Dots (8)**: `dotsBounce`, `dotsWave`, `dotsOrbit`, `dotsRingPulse`, `dotsTriangle`, `dotsSwap`, `dotsGrid`, `dotsSpiral`  
+**Rings (9)**: `ringArc`, `ringDual`, `ringTriple`, `ringSweep`, `ringRipple`, `ringBreath`, `ringDash`, `ringComet`, `ringHalo`  
+**Bars (6)**: `barsEqualizer`, `barsFade`, `barsWave`, `barsMiddle`, `barsProgress`, `barsStagger`  
+**Shapes (7)**: `squareFlip`, `blocksShuffle`, `blocksWave`, `squareMorph`, `hexagonTrace`, `triangleTrace`, `infinityTrace`  
+**Special (7)**: `heartBeat`, `wifiFade`, `ecgPulse`, `gearDouble`, `clockTick`, `atomOrbit`, `radar`  
+**Fun (3)**: `ballBounce`, `pacman`, `petals`  
+
+See them all live (tap a tile to copy its code):
+
+```dart
+Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
 
 ### Inline loader

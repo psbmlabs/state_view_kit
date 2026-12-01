@@ -3,13 +3,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
 
 import '../state_view_config.dart';
-import 'liquid/custom_loading_indicator.dart';
 import 'loader_source.dart';
+import 'orb/orb_loader.dart';
+import 'spinners/spinner_loader.dart';
 
 /// The custom loader widget. Draws whatever [LoaderSource] describes.
 ///
 /// ```dart
-/// AppLoader(source: LoaderSource.lottie(asset: 'assets/loading.json'))
+/// AppLoader(source: LoaderSource.spinner(SpinnerType.dotsOrbit))
 /// ```
 class AppLoader extends StatelessWidget {
   /// Falls back to [StateViewConfig.defaultLoader].
@@ -18,7 +19,7 @@ class AppLoader extends StatelessWidget {
   final String? message;
   final TextStyle? messageStyle;
 
-  /// Used by the liquid loader to animate to 100 %.
+  /// Used by the orb loaders to animate to 100 %.
   final bool isCompleting;
 
   const AppLoader({
@@ -34,8 +35,9 @@ class AppLoader extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = source ?? StateViewConfig.defaultLoader;
 
-    if (s.type == LoaderType.liquid) {
-      return CustomLoadingIndicator(
+    if (s.isOrb) {
+      return OrbLoader(
+        style: s.type == LoaderType.watch ? OrbStyle.clock : OrbStyle.water,
         isLoading: true,
         isCompleting: isCompleting,
         size: size,
@@ -52,6 +54,14 @@ class AppLoader extends StatelessWidget {
 
     Widget visual;
     switch (s.type) {
+      case LoaderType.spinner:
+        visual = SpinnerLoader(
+          type: s.spinnerType!,
+          size: size,
+          color: s.spinnerColor,
+          secondaryColor: s.secondaryColor,
+        );
+        break;
       case LoaderType.lottie:
         visual = s.asset != null
             ? Lottie.asset(s.asset!,
@@ -78,6 +88,7 @@ class AppLoader extends StatelessWidget {
         visual = SizedBox(width: size, height: size, child: s.child);
         break;
       case LoaderType.liquid:
+      case LoaderType.watch:
         visual = const SizedBox.shrink();
         break;
     }

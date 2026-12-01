@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^2.1.0
+  state_view_kit: ^3.0.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -202,6 +202,35 @@ flutter:
     - assets/loading.json
     - assets/logo.svg
     - assets/loading.gif
+```
+
+### Orb: water ও watch
+
+```dart
+LoaderSource.liquid(letter: 'PB')   // glass orb-এর ভেতরে পানি ওঠা
+LoaderSource.watch(letter: 'P')     // ঘড়ির কাঁটার দিকে fill
+```
+
+মাঝের `letter`-এ **যেকোনো লেখা দেওয়া যায়, সর্বোচ্চ ২ অক্ষর** (বেশি দিলে বাকিগুলো বাদ যায়)। রঙ দিতে পারবেন `spinnerColor`, `secondaryColor`, `letterColor`, `innerColor` দিয়ে, অথবা পুরো `OrbTheme` দিয়ে (`OrbTheme.neon()`, `.brand()`, `.ocean()`, `.emerald()`, `.sunset()`)। সব জায়গার default ঠিক করতে `OrbTheme.setActiveTheme(...)`।
+
+### ৪০টি built-in spinner
+
+```dart
+LoaderSource.spinner(SpinnerType.ringComet, color: Colors.orange)
+SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
+```
+
+**Dots (8)**: `dotsBounce`, `dotsWave`, `dotsOrbit`, `dotsRingPulse`, `dotsTriangle`, `dotsSwap`, `dotsGrid`, `dotsSpiral`  
+**Rings (9)**: `ringArc`, `ringDual`, `ringTriple`, `ringSweep`, `ringRipple`, `ringBreath`, `ringDash`, `ringComet`, `ringHalo`  
+**Bars (6)**: `barsEqualizer`, `barsFade`, `barsWave`, `barsMiddle`, `barsProgress`, `barsStagger`  
+**Shapes (7)**: `squareFlip`, `blocksShuffle`, `blocksWave`, `squareMorph`, `hexagonTrace`, `triangleTrace`, `infinityTrace`  
+**Special (7)**: `heartBeat`, `wifiFade`, `ecgPulse`, `gearDouble`, `clockTick`, `atomOrbit`, `radar`  
+**Fun (3)**: `ballBounce`, `pacman`, `petals`  
+
+সবগুলো একসাথে দেখতে (কোনো tile চাপলে তার code copy হবে):
+
+```dart
+Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
 
 ### Inline loader

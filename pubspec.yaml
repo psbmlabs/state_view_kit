@@ -1,6 +1,6 @@
 name: state_view_kit
 description: One widget to manage a whole screen's UI state - shimmer/custom loading, empty, error, offline, success, retry and animated transitions. Works with Future, Stream, Provider, BLoC and Riverpod.
-version: 2.1.0
+version: 3.0.0
 homepage: https://github.com/psbmlabs/state_view_kit
 repository: https://github.com/psbmlabs/state_view_kit
 

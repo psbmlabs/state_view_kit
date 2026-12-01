@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
-import 'liquid/liquid_loading_theme.dart';
+import 'orb/orb_theme.dart';
+import 'spinners/spinner_type.dart';
 
-enum LoaderType { liquid, lottie, svg, image, widget }
+enum LoaderType { liquid, watch, spinner, lottie, svg, image, widget }
 
 /// Describes *what* the custom loader looks like.
 ///
 /// ```dart
-/// LoaderSource.liquid(letter: 'P', spinnerColor: Colors.orange)
+/// LoaderSource.liquid(letter: 'PB')                       // water orb
+/// LoaderSource.watch(letter: 'P')                         // clockwise fill
+/// LoaderSource.spinner(SpinnerType.ringComet)             // 40 spinners
 /// LoaderSource.lottie(asset: 'assets/loading.json')
 /// LoaderSource.svg(asset: 'assets/logo.svg', spin: true)
 /// LoaderSource.image(asset: 'assets/loading.gif')
@@ -23,13 +26,16 @@ class LoaderSource {
   final BoxFit fit;
   final Color? tint;
 
-  // Liquid options
-  final CustomLoadingTheme? theme;
+  // Orb options (liquid / watch)
+  final OrbTheme? theme;
   final Color? spinnerColor;
   final Color? letterColor;
   final Color? innerColor;
   final Color? secondaryColor;
   final String? letter;
+
+  // Spinner option
+  final SpinnerType? spinnerType;
 
   const LoaderSource._({
     required this.type,
@@ -46,11 +52,15 @@ class LoaderSource {
     this.innerColor,
     this.secondaryColor,
     this.letter,
+    this.spinnerType,
   });
 
-  /// The built-in liquid orb with a centered letter.
+  /// True for the two orb styles (water and watch).
+  bool get isOrb => type == LoaderType.liquid || type == LoaderType.watch;
+
+  /// Water rising inside a glass orb. [letter] is at most 2 characters.
   factory LoaderSource.liquid({
-    CustomLoadingTheme? theme,
+    OrbTheme? theme,
     Color? spinnerColor,
     Color? letterColor,
     Color? innerColor,
@@ -67,6 +77,38 @@ class LoaderSource {
         letter: letter,
       );
 
+  /// Clockwise "watch" fill with a progress arc. [letter] is at most 2 chars.
+  factory LoaderSource.watch({
+    OrbTheme? theme,
+    Color? spinnerColor,
+    Color? letterColor,
+    Color? innerColor,
+    Color? secondaryColor,
+    String? letter,
+  }) =>
+      LoaderSource._(
+        type: LoaderType.watch,
+        theme: theme,
+        spinnerColor: spinnerColor,
+        letterColor: letterColor,
+        innerColor: innerColor,
+        secondaryColor: secondaryColor,
+        letter: letter,
+      );
+
+  /// One of the 40 built-in animated spinners.
+  factory LoaderSource.spinner(
+    SpinnerType type, {
+    Color? color,
+    Color? secondaryColor,
+  }) =>
+      LoaderSource._(
+        type: LoaderType.spinner,
+        spinnerType: type,
+        spinnerColor: color,
+        secondaryColor: secondaryColor,
+      );
+
   /// Lottie animation from an asset or a URL.
   factory LoaderSource.lottie({
     String? asset,
@@ -79,7 +121,7 @@ class LoaderSource {
         type: LoaderType.lottie, asset: asset, url: url, repeat: repeat, fit: fit);
   }
 
-  /// SVG from an asset or a URL. Set [spin] to rotate it, [tint] to recolor it.
+  /// SVG from an asset or a URL (static; set [spin] to rotate it).
   factory LoaderSource.svg({
     String? asset,
     String? url,

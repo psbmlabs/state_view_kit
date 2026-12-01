@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../state_view_config.dart';
 import 'app_loader.dart';
-import 'liquid/liquid_loading_theme.dart';
+import 'orb/orb_theme.dart';
 import 'loader_source.dart';
 
 /// Full-screen loader with backdrop blur. Works without a `BuildContext`
@@ -67,7 +67,7 @@ class LoaderOverlay {
     }
 
     final src = source ?? StateViewConfig.defaultLoader;
-    _isLiquid = src.type == LoaderType.liquid;
+    _isLiquid = src.isOrb;
     _message = ValueNotifier<String?>(message);
     _completing = ValueNotifier<bool>(false);
     _isShowing = true;
@@ -149,13 +149,13 @@ class _OverlayContentState extends State<_OverlayContent>
   @override
   Widget build(BuildContext context) {
     final s = widget.source;
-    final isLiquid = s.type == LoaderType.liquid;
+    final isLiquid = s.isOrb;
 
     Color card;
     Color border;
     Color text;
     if (isLiquid) {
-      final t = CustomLoadingTheme.resolve(
+      final t = OrbTheme.resolve(
         baseTheme: s.theme,
         spinnerColor: s.spinnerColor,
         letterColor: s.letterColor,
@@ -267,9 +267,7 @@ class _LoaderScopeState extends State<LoaderScope> {
   bool _show = false;
   bool _completing = false;
 
-  bool get _liquid =>
-      (widget.source ?? StateViewConfig.defaultLoader).type ==
-      LoaderType.liquid;
+  bool get _liquid => (widget.source ?? StateViewConfig.defaultLoader).isOrb;
 
   @override
   void initState() {
