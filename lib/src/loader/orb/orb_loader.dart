@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../state_view_config.dart';
 import 'clock_orb_painter.dart';
 import 'orb_theme.dart';
 import 'water_orb_painter.dart';
@@ -49,6 +50,11 @@ class OrbLoader extends StatefulWidget {
   final TextStyle? messageStyle;
   final OrbStyle style;
 
+  /// Speed of the waves / shimmer: 1.0 = normal, 2.0 = twice as fast.
+  /// Defaults to [StateViewConfig.loaderSpeed]. (The fill progress timing is
+  /// not affected.)
+  final double? speed;
+
   const OrbLoader({
     super.key,
     this.progress,
@@ -66,6 +72,7 @@ class OrbLoader extends StatefulWidget {
     this.message,
     this.messageStyle,
     this.style = OrbStyle.water,
+    this.speed,
   });
 
   @override
@@ -79,12 +86,17 @@ class _OrbLoaderState extends State<OrbLoader> with TickerProviderStateMixin {
   _Phase _phase = _Phase.idle;
   double _completionStart = 0.0;
 
+  Duration get _effectDuration {
+    final sp = (widget.speed ?? StateViewConfig.loaderSpeed).clamp(0.1, 10.0);
+    return Duration(microseconds: (2200000 / sp).round());
+  }
+
   @override
   void initState() {
     super.initState();
     _effect = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2200),
+      duration: _effectDuration,
     );
     _progress = AnimationController(vsync: this);
 
@@ -147,6 +159,12 @@ class _OrbLoaderState extends State<OrbLoader> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(covariant OrbLoader old) {
     super.didUpdateWidget(old);
+
+    if (old.speed != widget.speed) {
+      final running = _effect.isAnimating;
+      _effect.duration = _effectDuration;
+      if (running) _effect.repeat();
+    }
 
     if (widget.isCompleting && !old.isCompleting) {
       _startCompletion();

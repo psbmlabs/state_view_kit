@@ -18,12 +18,16 @@ class SpinnerGallery extends StatelessWidget {
   final bool showOrbs;
   final int crossAxisCount;
 
+  /// Speed multiplier for all previews (see [SpinnerLoader.speed]).
+  final double? speed;
+
   const SpinnerGallery({
     super.key,
     this.color,
     this.onSelected,
     this.showOrbs = true,
     this.crossAxisCount = 3,
+    this.speed,
   });
 
   static const _families = [
@@ -85,7 +89,7 @@ class SpinnerGallery extends StatelessWidget {
               label: t.name,
               code: 'LoaderSource.spinner(SpinnerType.${t.name})',
               onTap: onSelected == null ? null : () => onSelected!(t),
-              child: SpinnerLoader(type: t, size: 54, color: color),
+              child: SpinnerLoader(type: t, size: 54, color: color, speed: speed),
             );
           },
           childCount: types.length,

@@ -1,3 +1,11 @@
+## 3.2.0
+
+* Speed control for the built-in loaders: `speed` (multiplier) and `duration` (exact loop time) on
+  `LoaderSource.spinner`, `SpinnerLoader`, and `speed` on `LoaderSource.liquid/watch` and `OrbLoader`.
+  Set one default for the whole app with `StateViewConfig.configure(loaderSpeed: 1.5)`.
+* `SpinnerType.radar`: choose how many dots are visible with `dotCount` (1 to 24, default 3).
+* `SpinnerGallery(speed: ...)`.
+
 ## 3.1.0
 
 * 69 more spinners - now **109** in total (`SpinnerType`), inspired by the common loader shapes you see in

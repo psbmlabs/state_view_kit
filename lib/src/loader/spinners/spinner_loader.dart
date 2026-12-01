@@ -10,6 +10,7 @@ import 'spinner_utils.dart';
 ///
 /// ```dart
 /// SpinnerLoader(type: SpinnerType.ringComet, color: Colors.orange)
+/// SpinnerLoader(type: SpinnerType.radar, dotCount: 6, speed: 1.5)
 /// ```
 class SpinnerLoader extends StatefulWidget {
   final SpinnerType type;
@@ -21,8 +22,15 @@ class SpinnerLoader extends StatefulWidget {
   /// Second color. Defaults to a lighter shade of [color].
   final Color? secondaryColor;
 
-  /// One loop. Defaults to a sensible duration per spinner.
+  /// Exact time of one loop. Overrides [speed].
   final Duration? duration;
+
+  /// Speed multiplier: 1.0 = normal, 2.0 = twice as fast, 0.5 = half speed.
+  /// Defaults to [StateViewConfig.loaderSpeed]. Range 0.1 to 10.
+  final double? speed;
+
+  /// Number of visible dots. Used by [SpinnerType.radar] (1 to 24, default 3).
+  final int? dotCount;
 
   const SpinnerLoader({
     super.key,
@@ -31,6 +39,8 @@ class SpinnerLoader extends StatefulWidget {
     this.color,
     this.secondaryColor,
     this.duration,
+    this.speed,
+    this.dotCount,
   });
 
   @override
@@ -39,16 +49,24 @@ class SpinnerLoader extends StatefulWidget {
 
 class _SpinnerLoaderState extends State<SpinnerLoader>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: widget.duration ?? spinnerDuration(widget.type),
-  )..repeat();
+  Duration get _duration {
+    if (widget.duration != null) return widget.duration!;
+    final sp = (widget.speed ?? StateViewConfig.loaderSpeed).clamp(0.1, 10.0);
+    return Duration(
+      microseconds: (spinnerDuration(widget.type).inMicroseconds / sp).round(),
+    );
+  }
+
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: _duration)..repeat();
 
   @override
   void didUpdateWidget(covariant SpinnerLoader old) {
     super.didUpdateWidget(old);
-    if (old.type != widget.type || old.duration != widget.duration) {
-      _c.duration = widget.duration ?? spinnerDuration(widget.type);
+    if (old.type != widget.type ||
+        old.duration != widget.duration ||
+        old.speed != widget.speed) {
+      _c.duration = _duration;
       _c.repeat();
     }
   }
@@ -66,7 +84,7 @@ class _SpinnerLoaderState extends State<SpinnerLoader>
     return RepaintBoundary(
       child: CustomPaint(
         size: Size.square(widget.size),
-        painter: _SpinnerPainter(_c, widget.type, a, b),
+        painter: _SpinnerPainter(_c, widget.type, a, b, widget.dotCount),
       ),
     );
   }
@@ -77,14 +95,14 @@ class _SpinnerPainter extends CustomPainter {
   final SpinnerType type;
   final Color a;
   final Color b;
+  final int? dotCount;
 
-  _SpinnerPainter(this.animation, this.type, this.a, this.b)
+  _SpinnerPainter(this.animation, this.type, this.a, this.b, this.dotCount)
       : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final draw = kSpinnerDraws[type];
-    if (draw == null) return;
+    final draw = drawFor(type, dotCount: dotCount);
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
     draw(canvas, min(size.width, size.height), animation.value, a, b);
@@ -93,5 +111,8 @@ class _SpinnerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SpinnerPainter old) =>
-      old.type != type || old.a != a || old.b != b;
+      old.type != type ||
+      old.a != a ||
+      old.b != b ||
+      old.dotCount != dotCount;
 }

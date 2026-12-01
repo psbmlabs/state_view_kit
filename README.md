@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.1.0
+  state_view_kit: ^3.2.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -234,6 +234,34 @@ See them all live (tap a tile to copy its code):
 
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
+```
+
+### Speed and options
+
+Every loader lets you choose how fast it animates:
+
+```dart
+LoaderSource.spinner(SpinnerType.ringComet, speed: 2.0)                       // twice as fast
+LoaderSource.spinner(SpinnerType.dotsOrbit, speed: 0.5)                       // half speed
+LoaderSource.spinner(SpinnerType.ringArc, duration: Duration(milliseconds: 800)) // exact time of one loop
+LoaderSource.liquid(letter: 'PB', speed: 1.5)                                 // faster waves
+SpinnerLoader(type: SpinnerType.barsFade, speed: 1.5)
+```
+
+`speed` is a multiplier (1.0 = normal, range 0.1 to 10). `duration` is the exact time of one loop and overrides `speed`.
+Set one default for the whole app:
+
+```dart
+StateViewConfig.configure(loaderSpeed: 1.5);
+```
+
+For the orbs, `speed` changes the waves/shimmer; the fill progress timing is not changed.
+
+**Radar: choose how many dots are visible** (1 to 24, default 3):
+
+```dart
+LoaderSource.spinner(SpinnerType.radar, dotCount: 6)
+SpinnerLoader(type: SpinnerType.radar, dotCount: 10, speed: 0.8)
 ```
 
 ### Make a preview GIF of all loaders

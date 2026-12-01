@@ -185,18 +185,23 @@ void atomOrbit(Canvas c, double s, double t, Color a, Color b) {
   glowDot(c, Offset.zero, s * 0.06, a, glow: 1.2);
 }
 
-void radar(Canvas c, double s, double t, Color a, Color b) {
-  final R = s * 0.42;
-  final rect = Rect.fromCircle(center: Offset.zero, radius: R);
-  c.drawCircle(Offset.zero, R, strokeP(op(a, 0.55), s * 0.025));
-  c.drawCircle(Offset.zero, R * 0.66, strokeP(op(a, 0.22), s * 0.015));
-  c.drawCircle(Offset.zero, R * 0.33, strokeP(op(a, 0.22), s * 0.015));
-  c.drawLine(Offset(-R, 0), Offset(R, 0), strokeP(op(a, 0.15), s * 0.012));
-  c.drawLine(Offset(0, -R), Offset(0, R), strokeP(op(a, 0.15), s * 0.012));
+void radar(Canvas c, double s, double t, Color a, Color b) =>
+    radarWithDots(c, s, t, a, b, 3);
+
+/// Radar with a custom number of blips ([dots], 1 to 24).
+void radarWithDots(
+    Canvas c, double s, double t, Color a, Color b, int dots) {
+  final rad = s * 0.42;
+  final rect = Rect.fromCircle(center: Offset.zero, radius: rad);
+  c.drawCircle(Offset.zero, rad, strokeP(op(a, 0.55), s * 0.025));
+  c.drawCircle(Offset.zero, rad * 0.66, strokeP(op(a, 0.22), s * 0.015));
+  c.drawCircle(Offset.zero, rad * 0.33, strokeP(op(a, 0.22), s * 0.015));
+  c.drawLine(Offset(-rad, 0), Offset(rad, 0), strokeP(op(a, 0.15), s * 0.012));
+  c.drawLine(Offset(0, -rad), Offset(0, rad), strokeP(op(a, 0.15), s * 0.012));
 
   c.drawCircle(
     Offset.zero,
-    R,
+    rad,
     Paint()
       ..shader = SweepGradient(
         colors: [op(a, 0.0), op(a, 0.6), op(a, 0.0), op(a, 0.0)],
@@ -204,16 +209,26 @@ void radar(Canvas c, double s, double t, Color a, Color b) {
         transform: GradientRotation(-pi / 2 + t * kTau - 0.35 * kTau),
       ).createShader(rect),
   );
-  c.drawLine(Offset.zero, pol(R, -pi / 2 + t * kTau), strokeP(b, s * 0.03));
+  c.drawLine(Offset.zero, pol(rad, -pi / 2 + t * kTau), strokeP(b, s * 0.03));
 
-  const blips = [
+  const base = [
     [0.55, 0.15],
     [0.30, 0.55],
     [0.70, 0.80],
   ];
-  for (final bl in blips) {
-    final al = 1 - ph(t, -bl[1]);
-    glowDot(c, pol(R * bl[0], -pi / 2 + bl[1] * kTau), s * 0.03,
+  final n = dots.clamp(1, 24);
+  for (int i = 0; i < n; i++) {
+    final double r;
+    final double f;
+    if (i < base.length) {
+      r = base[i][0];
+      f = base[i][1];
+    } else {
+      f = (i * 0.618034 + 0.07) % 1.0;
+      r = 0.2 + 0.65 * ((i * 0.754877 + 0.31) % 1.0);
+    }
+    final al = 1 - ph(t, -f);
+    glowDot(c, pol(rad * r, -pi / 2 + f * kTau), s * 0.03,
         op(b, 0.15 + 0.85 * al),
         glow: 0.7 * al);
   }

@@ -184,3 +184,12 @@ const Map<SpinnerType, int> _ms = {
 
 Duration spinnerDuration(SpinnerType t) =>
     Duration(milliseconds: _ms[t] ?? 1400);
+
+/// The draw function for [type]. [dotCount] is used by [SpinnerType.radar]
+/// (number of visible dots, 1 to 24).
+SpinnerDraw drawFor(SpinnerType type, {int? dotCount}) {
+  if (type == SpinnerType.radar && dotCount != null) {
+    return (c, s, t, a, b) => radarWithDots(c, s, t, a, b, dotCount);
+  }
+  return kSpinnerDraws[type]!;
+}

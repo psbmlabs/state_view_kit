@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.1.0
+  state_view_kit: ^3.2.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -234,6 +234,34 @@ SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
+```
+
+### Speed ও অন্যান্য option
+
+প্রতিটি loader কত দ্রুত চলবে তা নিজে ঠিক করা যায়:
+
+```dart
+LoaderSource.spinner(SpinnerType.ringComet, speed: 2.0)                       // দ্বিগুণ দ্রুত
+LoaderSource.spinner(SpinnerType.dotsOrbit, speed: 0.5)                       // অর্ধেক গতি
+LoaderSource.spinner(SpinnerType.ringArc, duration: Duration(milliseconds: 800)) // এক চক্র ঠিক এত সময়ে
+LoaderSource.liquid(letter: 'PB', speed: 1.5)                                 // wave দ্রুত
+SpinnerLoader(type: SpinnerType.barsFade, speed: 1.5)
+```
+
+`speed` হলো গুণক (1.0 = স্বাভাবিক, সীমা 0.1 থেকে 10)। `duration` হলো এক চক্রের ঠিক সময়, এটি দিলে `speed` কাজ করে না।
+পুরো app-এর জন্য একটা default ঠিক করতে:
+
+```dart
+StateViewConfig.configure(loaderSpeed: 1.5);
+```
+
+Orb-এর ক্ষেত্রে `speed` শুধু wave/shimmer-এর গতি বদলায়, fill progress-এর সময় বদলায় না।
+
+**Radar: কয়টা dot দেখা যাবে তা ঠিক করা** (১ থেকে ২৪, default ৩):
+
+```dart
+LoaderSource.spinner(SpinnerType.radar, dotCount: 6)
+SpinnerLoader(type: SpinnerType.radar, dotCount: 10, speed: 0.8)
 ```
 
 ### সব loader-এর preview GIF বানানো

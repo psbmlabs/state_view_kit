@@ -47,6 +47,7 @@ class AppLoader extends StatelessWidget {
         innerColor: s.innerColor,
         secondaryColor: s.secondaryColor,
         letter: s.letter,
+        speed: s.speed,
         message: message,
         messageStyle: messageStyle,
       );
@@ -60,6 +61,9 @@ class AppLoader extends StatelessWidget {
           size: size,
           color: s.spinnerColor,
           secondaryColor: s.secondaryColor,
+          speed: s.speed,
+          duration: s.duration,
+          dotCount: s.dotCount,
         );
         break;
       case LoaderType.lottie:

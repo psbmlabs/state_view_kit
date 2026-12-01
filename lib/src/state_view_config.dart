@@ -16,6 +16,10 @@ class StateViewConfig {
   static LoadingStyle defaultLoadingStyle = LoadingStyle.shimmer;
   static Color primaryColor = const Color(0xFF6C5CE7);
 
+  /// Speed of every built-in loader. 1.0 = normal, 2.0 = twice as fast,
+  /// 0.5 = half speed. A loader's own `speed` / `duration` overrides this.
+  static double loaderSpeed = 1.0;
+
   static String emptyTitle = 'Nothing here yet';
   static String emptyMessage = 'There is no data to show right now.';
   static String errorTitle = 'Something went wrong';
@@ -29,6 +33,7 @@ class StateViewConfig {
     LoaderSource? defaultLoader,
     LoadingStyle? defaultLoadingStyle,
     Color? primaryColor,
+    double? loaderSpeed,
     String? emptyTitle,
     String? emptyMessage,
     String? errorTitle,
@@ -43,6 +48,7 @@ class StateViewConfig {
       StateViewConfig.defaultLoadingStyle = defaultLoadingStyle;
     }
     if (primaryColor != null) StateViewConfig.primaryColor = primaryColor;
+    if (loaderSpeed != null) StateViewConfig.loaderSpeed = loaderSpeed;
     if (emptyTitle != null) StateViewConfig.emptyTitle = emptyTitle;
     if (emptyMessage != null) StateViewConfig.emptyMessage = emptyMessage;
     if (errorTitle != null) StateViewConfig.errorTitle = errorTitle;

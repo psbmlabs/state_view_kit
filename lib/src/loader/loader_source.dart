@@ -34,8 +34,15 @@ class LoaderSource {
   final Color? secondaryColor;
   final String? letter;
 
-  // Spinner option
+  // Spinner options
   final SpinnerType? spinnerType;
+  final int? dotCount;
+
+  /// Speed multiplier (1.0 = normal, 2.0 = twice as fast). Orbs and spinners.
+  final double? speed;
+
+  /// Exact time of one loop (spinners only). Overrides [speed].
+  final Duration? duration;
 
   const LoaderSource._({
     required this.type,
@@ -53,6 +60,9 @@ class LoaderSource {
     this.secondaryColor,
     this.letter,
     this.spinnerType,
+    this.dotCount,
+    this.speed,
+    this.duration,
   });
 
   /// True for the two orb styles (water and watch).
@@ -66,9 +76,11 @@ class LoaderSource {
     Color? innerColor,
     Color? secondaryColor,
     String? letter,
+    double? speed,
   }) =>
       LoaderSource._(
         type: LoaderType.liquid,
+        speed: speed,
         theme: theme,
         spinnerColor: spinnerColor,
         letterColor: letterColor,
@@ -85,9 +97,11 @@ class LoaderSource {
     Color? innerColor,
     Color? secondaryColor,
     String? letter,
+    double? speed,
   }) =>
       LoaderSource._(
         type: LoaderType.watch,
+        speed: speed,
         theme: theme,
         spinnerColor: spinnerColor,
         letterColor: letterColor,
@@ -97,16 +111,26 @@ class LoaderSource {
       );
 
   /// One of the 109 built-in animated spinners.
+  ///
+  /// [speed] 1.0 = normal, 2.0 = twice as fast, 0.5 = half. [duration] sets
+  /// the exact time of one loop. [dotCount] is for [SpinnerType.radar]
+  /// (number of visible dots, 1 to 24).
   factory LoaderSource.spinner(
     SpinnerType type, {
     Color? color,
     Color? secondaryColor,
+    double? speed,
+    Duration? duration,
+    int? dotCount,
   }) =>
       LoaderSource._(
         type: LoaderType.spinner,
         spinnerType: type,
         spinnerColor: color,
         secondaryColor: secondaryColor,
+        speed: speed,
+        duration: duration,
+        dotCount: dotCount,
       );
 
   /// Lottie animation from an asset or a URL.
