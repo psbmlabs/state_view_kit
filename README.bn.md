@@ -236,6 +236,21 @@ SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
 
+### সব loader-এর preview GIF বানানো
+
+README বা GitHub পেজের জন্য দারুণ। এটা আসল widget-গুলোই frame by frame render করে, তাই GIF সবসময় code-এর সাথে মিলে যায়।
+
+```bash
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -File tool/make_gif.ps1
+
+# macOS / Linux
+bash tool/make_gif.sh
+```
+
+Flutter আর [ffmpeg](https://ffmpeg.org) লাগবে। ফলাফল `doc/loaders.gif`; এরপর README-তে `![loaders](doc/loaders.gif)` যোগ করো।
+Option: `-Fps`, `-Seconds`, `-Cols`, `-Tile`, `-Scale` (PowerShell) অথবা `bash tool/make_gif.sh FPS SECONDS COLS`।
+
 ### Inline loader
 
 ```dart

@@ -236,6 +236,21 @@ See them all live (tap a tile to copy its code):
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
 
+### Make a preview GIF of all loaders
+
+Great for your README or GitHub page. It renders the real widgets frame by frame, so the GIF always matches the code.
+
+```bash
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -File tool/make_gif.ps1
+
+# macOS / Linux
+bash tool/make_gif.sh
+```
+
+Needs Flutter and [ffmpeg](https://ffmpeg.org). The result is `doc/loaders.gif`; then add `![loaders](doc/loaders.gif)` to your README.
+Options: `-Fps`, `-Seconds`, `-Cols`, `-Tile`, `-Scale` (PowerShell) or `bash tool/make_gif.sh FPS SECONDS COLS`.
+
 ### Inline loader
 
 ```dart
