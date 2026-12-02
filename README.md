@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.4.0
+  state_view_kit: ^3.5.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -234,6 +234,81 @@ See them all live (tap a tile to copy its code):
 
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
+```
+
+### No internet: `NetworkGuard`
+
+Show anything you like when the internet is gone. Put it once in `MaterialApp.builder`:
+
+```dart
+MaterialApp(
+  builder: (context, child) => NetworkGuard(child: child!),
+)
+```
+
+**Pick a built-in look** and change its texts / icon:
+
+```dart
+NetworkGuard(
+  style: NetworkGuardStyle.toast,        // card, banner, toast, bottomSheet
+  showBackOnline: true,                  // a short "Back online" message
+  config: const StateMessageConfig(
+    title: 'No connection',
+    showMessage: false,
+    actionLabel: 'Retry',
+  ),
+  child: child!,
+)
+```
+
+**Or design everything yourself** (overlay, popup, bottom sheet, toast, a full page ... any widget):
+
+```dart
+NetworkGuard(
+  placement: NetworkGuardPlacement.bottom,   // fullScreen, center, top, bottom
+  blocking: false,                           // true = a barrier covers the app
+  offlineBuilder: (context, info) => MyOfflineSheet(
+    isRetrying: info.isRetrying,
+    onRetry: info.retry,                     // checks the connection right now
+    onClose: info.dismiss,                   // hide until the connection changes
+  ),
+  child: child!,
+)
+```
+
+Other options: `barrierColor`, `barrierBlur`, `dismissible`, `safeArea`, `transitionDuration`, `backOnlineBuilder`, `onStatusChanged`.
+
+**Anywhere inside a screen:**
+
+```dart
+NetworkStatusBuilder(
+  builder: (context, status) =>
+      status == NetworkStatus.offline ? const MyOfflineStrip() : const SizedBox.shrink(),
+)
+
+NetworkMonitor.instance.isOffline;                 // read it
+NetworkMonitor.instance.onStatusChange.listen(...); // or listen to changes
+await NetworkMonitor.instance.recheck();            // check right now
+```
+
+**Why it is light on battery and memory**
+
+- Online: no timers and no polling. It only reacts to system events.
+- No network: it waits for the system event, no polling.
+- "Wi-Fi without internet": a few foreground retries with growing delays (3 s, 6 s, 12 s, 30 s).
+- App in the background: everything is paused; it checks right away when the app returns.
+- Reference counted: it runs only while a `NetworkGuard`, `StateView` or `NetworkStatusBuilder` is using it, and everything is cancelled on dispose.
+- A short drop (for example a Wi-Fi to mobile switch) does not flash the offline UI: "offline" is shown only after `confirmOfflineAfter` (default 2 s).
+
+**Tune it once, before `runApp`:**
+
+```dart
+NetworkMonitor.configure(const NetworkMonitorOptions(
+  confirmOfflineAfter: Duration(seconds: 3),
+  verifyInternet: true,                         // false = network interface only (cheapest)
+  // probe: NetworkProbes.http(),               // a real HTTP check instead of DNS
+  // probe: () async => myApiIsReachable(),     // or your own check
+));
 ```
 
 ### Shimmer: your colors and your own design

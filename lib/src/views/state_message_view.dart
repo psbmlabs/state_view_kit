@@ -22,6 +22,10 @@ class StateMessageView extends StatelessWidget {
   /// Full control. Fields here win over the simple parameters above.
   final StateMessageConfig? config;
 
+  /// Lay out only the content (no centering, no scrolling) so you can put it
+  /// inside your own card, sheet or dialog.
+  final bool inline;
+
   const StateMessageView({
     super.key,
     this.icon,
@@ -31,12 +35,14 @@ class StateMessageView extends StatelessWidget {
     this.onAction,
     this.color,
     this.config,
+    this.inline = false,
   });
 
   const StateMessageView.config(
     StateMessageConfig this.config, {
     super.key,
     this.onAction,
+    this.inline = false,
   })  : icon = null,
         title = null,
         message = null,
@@ -129,6 +135,16 @@ class StateMessageView extends StatelessWidget {
     }
 
     if (children.isEmpty) return const SizedBox.shrink();
+
+    if (inline) {
+      return Padding(
+        padding: cfg.padding ?? EdgeInsets.zero,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: cfg.maxWidth ?? 320),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      );
+    }
 
     return Center(
       child: SingleChildScrollView(

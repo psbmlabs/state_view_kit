@@ -6,6 +6,8 @@ export 'src/state_view_config.dart';
 export 'src/state_view.dart';
 export 'src/views/state_message_config.dart';
 export 'src/views/state_message_view.dart';
+export 'src/network/network_guard.dart';
+export 'src/network/network_monitor.dart';
 export 'src/shimmer/shimmer.dart';
 export 'src/shimmer/skeletons.dart';
 export 'src/loader/loader_source.dart';

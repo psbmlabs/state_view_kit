@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
 import 'loader/app_loader.dart';
 import 'loader/loader_source.dart';
+import 'network/network_monitor.dart';
 import 'shimmer/shimmer.dart';
 import 'shimmer/skeletons.dart';
 import 'state_view_config.dart';
@@ -249,7 +249,7 @@ class _StateViewState<T> extends State<StateView<T>> {
   bool _successMsgActive = false;
 
   StreamSubscription<T>? _sub;
-  StreamSubscription<List<ConnectivityResult>>? _connSub;
+  NetworkMonitor? _net;
 
   StateViewOptions get _o => widget.options;
   bool get _isManual => widget.futureFactory == null && widget.stream == null;
@@ -257,7 +257,7 @@ class _StateViewState<T> extends State<StateView<T>> {
   @override
   void initState() {
     super.initState();
-    if (_o.checkConnectivity) _watchConnectivity();
+    if (_o.checkConnectivity) _attachNetwork();
     _start(notify: false);
     if (_isManual && widget.status == ViewStatus.success) _enterSuccess();
   }
@@ -280,7 +280,7 @@ class _StateViewState<T> extends State<StateView<T>> {
   void dispose() {
     _token++;
     _sub?.cancel();
-    _connSub?.cancel();
+    _detachNetwork();
     _successTimer?.cancel();
     super.dispose();
   }
@@ -303,29 +303,30 @@ class _StateViewState<T> extends State<StateView<T>> {
 
   // ── Connectivity ──────────────────────────────────────────────────────────
 
-  bool _isOff(List<ConnectivityResult> r) =>
-      r.isEmpty || r.every((e) => e == ConnectivityResult.none);
+  void _attachNetwork() {
+    final m = NetworkMonitor.instance;
+    _net = m;
+    m.retain();
+    m.addListener(_onNetwork);
+    _offline = m.isOffline;
+  }
 
-  Future<void> _watchConnectivity() async {
-    try {
-      final c = Connectivity();
-      final first = await c.checkConnectivity();
-      if (mounted) setState(() => _offline = _isOff(first));
-      _connSub = c.onConnectivityChanged.listen((r) {
-        if (!mounted) return;
-        final off = _isOff(r);
-        final wasOff = _offline;
-        setState(() => _offline = off);
-        if (wasOff &&
-            !off &&
-            _o.autoRetryOnReconnect &&
-            _resolve() == ViewStatus.offline) {
-          _retry();
-        }
-      });
-    } catch (e) {
-      debugPrint('StateView: connectivity check unavailable: $e');
-    }
+  void _detachNetwork() {
+    final m = _net;
+    if (m == null) return;
+    m.removeListener(_onNetwork);
+    m.release();
+    _net = null;
+  }
+
+  void _onNetwork() {
+    final m = _net;
+    if (!mounted || m == null) return;
+    final off = m.isOffline;
+    if (off == _offline) return;
+    final wasShowingOffline = _resolve() == ViewStatus.offline;
+    setState(() => _offline = off);
+    if (!off && wasShowingOffline && _o.autoRetryOnReconnect) _retry();
   }
 
   // ── Data loading ──────────────────────────────────────────────────────────
@@ -365,6 +366,7 @@ class _StateViewState<T> extends State<StateView<T>> {
         _error = e;
         _status = ViewStatus.error;
       });
+      _net?.recheck();
     }
   }
 
@@ -380,6 +382,7 @@ class _StateViewState<T> extends State<StateView<T>> {
           _error = e;
           _status = ViewStatus.error;
         });
+      _net?.recheck();
       },
     );
   }

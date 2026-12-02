@@ -1,3 +1,15 @@
+## 3.5.0
+
+* `NetworkGuard`: show ANYTHING when the internet is gone - built-in looks (`card`, `banner`, `toast`,
+  `bottomSheet`) with your texts / icon / colors, or your own widget via `offlineBuilder`
+  (overlay, popup, sheet, toast, full page). Blocking or not, placement, blur, dismiss, "back online" message.
+* `NetworkMonitor`: one shared, battery-friendly monitor. Event driven (no polling while online), paused in the
+  background, checks again on resume, reference counted (no leaks), real internet check with a grace delay
+  against flicker. Options: `NetworkMonitor.configure(NetworkMonitorOptions(...))`, `NetworkProbes.dns/http`.
+* `NetworkStatusBuilder` for "no internet" UI anywhere inside a screen.
+* `StateView` now uses the shared monitor (one subscription for the whole app) and re-checks after an error.
+  Fixed: auto-retry on reconnect did not fire.
+
 ## 3.4.0
 
 * Shimmer colors: `baseColor`, `highlightColor`, `period`, `direction` on `Shimmer`, on `StateViewOptions`

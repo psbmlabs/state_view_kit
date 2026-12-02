@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.4.0
+  state_view_kit: ^3.5.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -234,6 +234,81 @@ SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
+```
+
+### ইন্টারনেট না থাকলে: `NetworkGuard`
+
+ইন্টারনেট চলে গেলে যা খুশি দেখাও। `MaterialApp.builder`-এ একবার বসাও:
+
+```dart
+MaterialApp(
+  builder: (context, child) => NetworkGuard(child: child!),
+)
+```
+
+**তৈরি চেহারা বেছে নাও** এবং তার লেখা / icon বদলাও:
+
+```dart
+NetworkGuard(
+  style: NetworkGuardStyle.toast,        // card, banner, toast, bottomSheet
+  showBackOnline: true,                  // সংযোগ ফিরলে ছোট "Back online" বার্তা
+  config: const StateMessageConfig(
+    title: 'সংযোগ নেই',
+    showMessage: false,
+    actionLabel: 'আবার চেষ্টা',
+  ),
+  child: child!,
+)
+```
+
+**অথবা সবকিছু নিজে design করো** (overlay, popup, bottom sheet, toast, পুরো page ... যেকোনো widget):
+
+```dart
+NetworkGuard(
+  placement: NetworkGuardPlacement.bottom,   // fullScreen, center, top, bottom
+  blocking: false,                           // true হলে app-এর উপর পর্দা পড়ে
+  offlineBuilder: (context, info) => MyOfflineSheet(
+    isRetrying: info.isRetrying,
+    onRetry: info.retry,                     // এখনই সংযোগ যাচাই করে
+    onClose: info.dismiss,                   // সংযোগ বদলানো পর্যন্ত লুকাও
+  ),
+  child: child!,
+)
+```
+
+আরও option: `barrierColor`, `barrierBlur`, `dismissible`, `safeArea`, `transitionDuration`, `backOnlineBuilder`, `onStatusChanged`।
+
+**screen-এর ভেতরে যেকোনো জায়গায়:**
+
+```dart
+NetworkStatusBuilder(
+  builder: (context, status) =>
+      status == NetworkStatus.offline ? const MyOfflineStrip() : const SizedBox.shrink(),
+)
+
+NetworkMonitor.instance.isOffline;                 // এখনকার অবস্থা
+NetworkMonitor.instance.onStatusChange.listen(...); // বদল শোনা
+await NetworkMonitor.instance.recheck();            // এখনই যাচাই
+```
+
+**কেন battery ও memory-তে হালকা**
+
+- Online থাকলে কোনো timer বা polling নেই, শুধু system event-এর জন্য অপেক্ষা।
+- Network একদম না থাকলে system event-এর অপেক্ষা, polling নেই।
+- "Wi-Fi আছে কিন্তু ইন্টারনেট নেই": foreground-এ কয়েকবার বাড়তে থাকা ফাঁকে চেষ্টা (৩, ৬, ১২, ৩০ সেকেন্ড)।
+- App background-এ গেলে সবকিছু থেমে যায়, ফিরে এলেই সঙ্গে সঙ্গে যাচাই করে।
+- Reference count করা: `NetworkGuard`, `StateView` বা `NetworkStatusBuilder` ব্যবহার করলেই চলে, dispose হলে সব বন্ধ।
+- ছোট সময়ের সংযোগ কাটায় (যেমন Wi-Fi থেকে mobile-এ যাওয়ার সময়) offline UI ঝলকায় না: `confirmOfflineAfter` (default ২ সেকেন্ড) পরেও খারাপ থাকলেই "offline" দেখায়।
+
+**`runApp`-এর আগে একবার ঠিক করো:**
+
+```dart
+NetworkMonitor.configure(const NetworkMonitorOptions(
+  confirmOfflineAfter: Duration(seconds: 3),
+  verifyInternet: true,                         // false হলে শুধু network interface দেখে (সবচেয়ে সস্তা)
+  // probe: NetworkProbes.http(),               // DNS-এর বদলে আসল HTTP যাচাই
+  // probe: () async => myApiIsReachable(),     // বা তোমার নিজের যাচাই
+));
 ```
 
 ### Shimmer: নিজের রঙ ও নিজের design
