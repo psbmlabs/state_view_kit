@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.3.0
+  state_view_kit: ^3.3.1
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -283,6 +283,8 @@ StateView<Order>.future(future: repo.load, options: options, builder: (_, order)
 | `actionLabel`, `actionIcon`, `onAction`, `action` | বোতাম (বা তোমার নিজের widget) |
 | `showVisual`, `showTitle`, `showMessage`, `showAction` | কোনো অংশ চালু বা বন্ধ |
 | `color`, `titleStyle`, `messageStyle`, `spacing`, `padding` | চেহারা |
+| `compact` | `true` (default) = ঘন layout, `false` = ফাঁকা layout |
+| `maxWidth`, `buttonStyle` | block-এর প্রস্থ, default বোতামের style |
 
 Shortcut: `StateMessageConfig.iconOnly(icon: ...)` (শুধু ছবি) এবং `StateMessageConfig.textOnly(title: ..., message: ...)` (শুধু লেখা)।
 

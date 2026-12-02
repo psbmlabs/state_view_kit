@@ -101,10 +101,19 @@ class StateMessageConfig {
   final TextStyle? titleStyle;
   final TextStyle? messageStyle;
 
-  /// Space between the parts (default 20).
+  /// Space between the parts (default 12 compact / 20 roomy).
   final double? spacing;
 
   final EdgeInsetsGeometry? padding;
+
+  /// Tight, small layout (default). Set `false` for the roomy look.
+  final bool? compact;
+
+  /// Maximum width of the message block (default 320).
+  final double? maxWidth;
+
+  /// Style of the default button (merged over the built-in one).
+  final ButtonStyle? buttonStyle;
 
   const StateMessageConfig({
     this.visual,
@@ -123,6 +132,9 @@ class StateMessageConfig {
     this.messageStyle,
     this.spacing,
     this.padding,
+    this.compact,
+    this.maxWidth,
+    this.buttonStyle,
   });
 
   /// Only the picture, no text, no button.
@@ -176,6 +188,9 @@ class StateMessageConfig {
       messageStyle: messageStyle ?? fallback.messageStyle,
       spacing: spacing ?? fallback.spacing,
       padding: padding ?? fallback.padding,
+      compact: compact ?? fallback.compact,
+      maxWidth: maxWidth ?? fallback.maxWidth,
+      buttonStyle: buttonStyle ?? fallback.buttonStyle,
     );
   }
 }

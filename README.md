@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.3.0
+  state_view_kit: ^3.3.1
 ```
 
 From GitHub (before it is on pub.dev):
@@ -283,6 +283,8 @@ StateView<Order>.future(future: repo.load, options: options, builder: (_, order)
 | `actionLabel`, `actionIcon`, `onAction`, `action` | the button (or your own widget) |
 | `showVisual`, `showTitle`, `showMessage`, `showAction` | turn a part on or off |
 | `color`, `titleStyle`, `messageStyle`, `spacing`, `padding` | look |
+| `compact` | `true` (default) = tight layout, `false` = roomy |
+| `maxWidth`, `buttonStyle` | width of the block, style of the default button |
 
 Shortcuts: `StateMessageConfig.iconOnly(icon: ...)` (picture only) and `StateMessageConfig.textOnly(title: ..., message: ...)` (text only).
 

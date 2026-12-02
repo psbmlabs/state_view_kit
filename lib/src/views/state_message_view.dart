@@ -6,6 +6,10 @@ import 'state_message_config.dart';
 
 /// The layout used for the empty, error, offline and success states:
 /// picture, title, text and button - each one optional.
+///
+/// The default look is compact. Use `StateMessageConfig(compact: false)` for
+/// the roomy look, or set `spacing`, `padding`, `maxWidth`, `buttonStyle` and
+/// the icon `size` yourself.
 class StateMessageView extends StatelessWidget {
   // Simple parameters (kept for compatibility).
   final IconData? icon;
@@ -50,15 +54,17 @@ class StateMessageView extends StatelessWidget {
         color: color,
       ),
     );
+    final compact = cfg.compact ?? true;
     final accent = cfg.color ?? StateViewConfig.primaryColor;
     final theme = Theme.of(context);
-    final gap = cfg.spacing ?? 20.0;
+    final gap = cfg.spacing ?? (compact ? 12.0 : 20.0);
+    final textGap = compact ? 4.0 : 8.0;
 
     final children = <Widget>[];
 
     final v = cfg.visual;
     final showVisual = (cfg.showVisual ?? true) && v != null;
-    if (showVisual) children.add(_visual(v, accent));
+    if (showVisual) children.add(_visual(v, accent, compact));
 
     final t = cfg.title;
     final showTitle = (cfg.showTitle ?? true) && t != null && t.isNotEmpty;
@@ -68,7 +74,11 @@ class StateMessageView extends StatelessWidget {
         t,
         textAlign: TextAlign.center,
         style: cfg.titleStyle ??
-            theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            (compact
+                ? theme.textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700, fontSize: 15)
+                : theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
       ));
     }
 
@@ -76,15 +86,14 @@ class StateMessageView extends StatelessWidget {
     final showMessage = (cfg.showMessage ?? true) && m != null && m.isNotEmpty;
     if (showMessage) {
       if (children.isNotEmpty) {
-        children.add(SizedBox(height: showTitle ? 8 : gap));
+        children.add(SizedBox(height: showTitle ? textGap : gap));
       }
+      final base = compact ? theme.textTheme.bodySmall : theme.textTheme.bodyMedium;
       children.add(Text(
         m,
         textAlign: TextAlign.center,
         style: cfg.messageStyle ??
-            theme.textTheme.bodyMedium?.copyWith(
-              color: theme.textTheme.bodyMedium?.color?.withValues(alpha: 0.65),
-            ),
+            base?.copyWith(color: base.color?.withValues(alpha: 0.65)),
       ));
     }
 
@@ -93,13 +102,23 @@ class StateMessageView extends StatelessWidget {
       final handler = cfg.onAction ?? onAction;
       if (action == null && cfg.actionLabel != null && handler != null) {
         final label = Text(cfg.actionLabel!);
-        final style = FilledButton.styleFrom(backgroundColor: accent);
+        final built = compact
+            ? FilledButton.styleFrom(
+                backgroundColor: accent,
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                minimumSize: const Size(0, 36),
+                textStyle:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              )
+            : FilledButton.styleFrom(backgroundColor: accent);
+        final style = cfg.buttonStyle == null ? built : built.merge(cfg.buttonStyle);
         action = cfg.actionIcon == null
             ? FilledButton(style: style, onPressed: handler, child: label)
             : FilledButton.icon(
                 style: style,
                 onPressed: handler,
-                icon: Icon(cfg.actionIcon, size: 18),
+                icon: Icon(cfg.actionIcon, size: compact ? 16 : 18),
                 label: label,
               );
       }
@@ -114,19 +133,24 @@ class StateMessageView extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: cfg.padding ??
-            const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+            (compact
+                ? const EdgeInsets.symmetric(horizontal: 24, vertical: 12)
+                : const EdgeInsets.symmetric(horizontal: 32, vertical: 24)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: cfg.maxWidth ?? 320),
+          child: Column(mainAxisSize: MainAxisSize.min, children: children),
+        ),
       ),
     );
   }
 
-  Widget _visual(StateVisual v, Color accent) {
+  Widget _visual(StateVisual v, Color accent, bool compact) {
     if (v.icon != null) {
       final col = v.color ?? accent;
-      final size = v.size ?? 42.0;
+      final size = v.size ?? (compact ? 28.0 : 42.0);
       final glyph = Icon(v.icon, size: size, color: col);
       if (!v.circle) return glyph;
-      final d = size * 2.1;
+      final d = size * (compact ? 2.0 : 2.1);
       return Container(
         width: d,
         height: d,
@@ -137,7 +161,9 @@ class StateMessageView extends StatelessWidget {
         child: glyph,
       );
     }
-    if (v.source != null) return AppLoader(source: v.source, size: v.size ?? 96);
+    if (v.source != null) {
+      return AppLoader(source: v.source, size: v.size ?? (compact ? 72 : 96));
+    }
     return v.child ?? const SizedBox.shrink();
   }
 }

@@ -1,3 +1,9 @@
+## 3.3.1
+
+* The empty / error / offline / success view is now **compact** by default (smaller icon, tighter spacing,
+  smaller button, max width 320). `StateMessageConfig(compact: false)` brings back the roomy look.
+* New `StateMessageConfig` fields: `compact`, `maxWidth`, `buttonStyle`.
+
 ## 3.3.0
 
 * Customize every state: `StateViewOptions(empty:, error:, offline:, success:)` take a `StateMessageConfig`
