@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.3.1
+  state_view_kit: ^3.4.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -235,6 +235,54 @@ SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
+
+### Shimmer: নিজের রঙ ও নিজের design
+
+**রঙ, গতি, দিক:**
+
+```dart
+// একটা screen-এর জন্য
+StateViewOptions(
+  shimmerBaseColor: Colors.deepPurple.shade100,
+  shimmerHighlightColor: Colors.deepPurple.shade50,
+  shimmerPeriod: const Duration(milliseconds: 1000),
+  shimmerDirection: ShimmerDirection.rtl,      // ltr, rtl, ttb, btt
+)
+
+// পুরো app-এর জন্য (main-এ)
+StateViewConfig.configure(
+  shimmerBaseColor: const Color(0xFFE0E0E0),
+  shimmerHighlightColor: const Color(0xFFF8F8F8),
+);
+
+// অথবা সরাসরি widget-এ
+Shimmer(baseColor: Colors.grey.shade300, highlightColor: Colors.white, child: ...)
+```
+
+**তোমার যেকোনো design shimmer loader হয়ে যায়।** তুমি যে widget দাও, তার আকারের উপর দিয়ে আলো ঘোরে (box, লেখা, বৃত্ত, card, বা dummy data সহ তোমার আসল layout):
+
+```dart
+// ১. StateView-এর loading skeleton হিসেবে
+StateViewOptions(
+  skeletonBuilder: (context) => ListView(
+    children: List.generate(6, (_) => const ListTile(
+      leading: CircleAvatar(),
+      title: Text('পণ্যের নাম'),
+      subtitle: Text('কিছু বিবরণ'),
+    )),
+  ),
+)
+
+// ২. app-এর যেকোনো জায়গায়
+MyCard(dummyData).withShimmer()
+Shimmer(child: MyCard(dummyData))
+
+// ৩. loading-এর সময় তোমার আসল screen-ই skeleton হয়ে যাবে
+Shimmer(enabled: isLoading, child: ProductPage(product ?? Product.dummy()))
+```
+
+টিপ: শুধু আকারটাই গুরুত্বপূর্ণ। লেখা হয়ে যায় লেখার আকারের দাগ, ছবি হয়ে যায় সাধারণ ব্লক। নিজের মতো আকার বানাতে `ShimmerBox`, `ShimmerLine`, `ShimmerCircle` ব্যবহার করো।
+তৈরি skeleton: `ShimmerList`, `ShimmerGrid`, `ShimmerCardList`, `ShimmerProfile`, `ShimmerArticle`, `ShimmerChat`।
 
 ### প্রতিটি state নিজের মতো করে সাজানো
 

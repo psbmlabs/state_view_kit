@@ -1,3 +1,14 @@
+## 3.4.0
+
+* Shimmer colors: `baseColor`, `highlightColor`, `period`, `direction` on `Shimmer`, on `StateViewOptions`
+  (`shimmerBaseColor`, `shimmerHighlightColor`, `shimmerPeriod`, `shimmerDirection`) and app-wide through
+  `StateViewConfig.configure(shimmerBaseColor: ..., shimmerHighlightColor: ...)`.
+* Any design becomes a shimmer loader: `Shimmer(child: ...)`, `anyWidget.withShimmer()`,
+  `Shimmer(enabled: isLoading, child: yourRealUI)` and `StateViewOptions(skeleton:/skeletonBuilder:)`.
+* `ShimmerDirection` (ltr, rtl, ttb, btt).
+* New skeleton blocks: `ShimmerLine`, `ShimmerCircle`, `ShimmerCardList`, `ShimmerProfile`,
+  `ShimmerArticle`, `ShimmerChat`.
+
 ## 3.3.1
 
 * The empty / error / offline / success view is now **compact** by default (smaller icon, tighter spacing,

@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.3.1
+  state_view_kit: ^3.4.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -235,6 +235,54 @@ See them all live (tap a tile to copy its code):
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
+
+### Shimmer: your colors and your own design
+
+**Colors, speed, direction:**
+
+```dart
+// for one screen
+StateViewOptions(
+  shimmerBaseColor: Colors.deepPurple.shade100,
+  shimmerHighlightColor: Colors.deepPurple.shade50,
+  shimmerPeriod: const Duration(milliseconds: 1000),
+  shimmerDirection: ShimmerDirection.rtl,      // ltr, rtl, ttb, btt
+)
+
+// for the whole app (main)
+StateViewConfig.configure(
+  shimmerBaseColor: const Color(0xFFE0E0E0),
+  shimmerHighlightColor: const Color(0xFFF8F8F8),
+);
+
+// or on the widget itself
+Shimmer(baseColor: Colors.grey.shade300, highlightColor: Colors.white, child: ...)
+```
+
+**Any design you like becomes a shimmer loader.** The light sweeps over the shapes of whatever widget you give it (boxes, text, circles, cards, your real layout with dummy data):
+
+```dart
+// 1. as the loading skeleton of a StateView
+StateViewOptions(
+  skeletonBuilder: (context) => ListView(
+    children: List.generate(6, (_) => const ListTile(
+      leading: CircleAvatar(),
+      title: Text('Product name here'),
+      subtitle: Text('some details'),
+    )),
+  ),
+)
+
+// 2. anywhere in your app
+MyCard(dummyData).withShimmer()
+Shimmer(child: MyCard(dummyData))
+
+// 3. your REAL screen becomes the skeleton while loading
+Shimmer(enabled: isLoading, child: ProductPage(product ?? Product.dummy()))
+```
+
+Tip: only the shapes matter. Text becomes text-shaped bars, images become plain blocks. For free-form shapes use the building blocks: `ShimmerBox`, `ShimmerLine`, `ShimmerCircle`.
+Ready-made skeletons: `ShimmerList`, `ShimmerGrid`, `ShimmerCardList`, `ShimmerProfile`, `ShimmerArticle`, `ShimmerChat`.
 
 ### Customize every state
 

@@ -44,9 +44,20 @@ class StateViewOptions {
   final String? loadingMessage;
   final TextStyle? loadingMessageStyle;
 
-  /// Custom skeleton for [LoadingStyle.shimmer]. Build it with [ShimmerBox];
-  /// StateView wraps it in a [Shimmer] for you.
+  /// Your own skeleton for [LoadingStyle.shimmer]. ANY widget works - boxes,
+  /// text, circles, cards, your real layout with dummy data. StateView wraps
+  /// it in a [Shimmer] for you, so it becomes a shimmer loader.
   final Widget? skeleton;
+
+  /// Same as [skeleton] but built with a `BuildContext` (theme, media query).
+  final WidgetBuilder? skeletonBuilder;
+
+  /// Shimmer colors / speed / direction for this screen. Null = the global
+  /// `StateViewConfig` values, then theme-aware defaults.
+  final Color? shimmerBaseColor;
+  final Color? shimmerHighlightColor;
+  final Duration? shimmerPeriod;
+  final ShimmerDirection? shimmerDirection;
 
   // ── Message states ────────────────────────────────────────────────────────
 
@@ -92,6 +103,11 @@ class StateViewOptions {
     this.loadingMessage,
     this.loadingMessageStyle,
     this.skeleton,
+    this.skeletonBuilder,
+    this.shimmerBaseColor,
+    this.shimmerHighlightColor,
+    this.shimmerPeriod,
+    this.shimmerDirection,
     this.empty,
     this.error,
     this.offline,
@@ -420,7 +436,15 @@ class _StateViewState<T> extends State<StateView<T>> {
     final style = _o.loadingStyle ?? StateViewConfig.defaultLoadingStyle;
     switch (style) {
       case LoadingStyle.shimmer:
-        return Shimmer(child: _o.skeleton ?? const ShimmerList());
+        return Shimmer(
+          baseColor: _o.shimmerBaseColor,
+          highlightColor: _o.shimmerHighlightColor,
+          period: _o.shimmerPeriod,
+          direction: _o.shimmerDirection,
+          child: _o.skeletonBuilder?.call(context) ??
+              _o.skeleton ??
+              const ShimmerList(),
+        );
       case LoadingStyle.loader:
         return Center(
           child: AppLoader(

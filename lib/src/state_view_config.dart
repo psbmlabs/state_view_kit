@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'loader/loader_source.dart';
+import 'shimmer/shimmer.dart';
 import 'view_status.dart';
 import 'views/state_message_config.dart';
 
@@ -20,6 +21,12 @@ class StateViewConfig {
   /// Speed of every built-in loader. 1.0 = normal, 2.0 = twice as fast,
   /// 0.5 = half speed. A loader's own `speed` / `duration` overrides this.
   static double loaderSpeed = 1.0;
+
+  /// App-wide shimmer look. Null = light/dark theme-aware defaults.
+  static Color? shimmerBaseColor;
+  static Color? shimmerHighlightColor;
+  static Duration? shimmerPeriod;
+  static ShimmerDirection? shimmerDirection;
 
   static String emptyTitle = 'Nothing here yet';
   static String emptyMessage = 'There is no data to show right now.';
@@ -44,6 +51,10 @@ class StateViewConfig {
     LoadingStyle? defaultLoadingStyle,
     Color? primaryColor,
     double? loaderSpeed,
+    Color? shimmerBaseColor,
+    Color? shimmerHighlightColor,
+    Duration? shimmerPeriod,
+    ShimmerDirection? shimmerDirection,
     String? emptyTitle,
     String? emptyMessage,
     String? errorTitle,
@@ -65,6 +76,14 @@ class StateViewConfig {
     }
     if (primaryColor != null) StateViewConfig.primaryColor = primaryColor;
     if (loaderSpeed != null) StateViewConfig.loaderSpeed = loaderSpeed;
+    if (shimmerBaseColor != null) StateViewConfig.shimmerBaseColor = shimmerBaseColor;
+    if (shimmerHighlightColor != null) {
+      StateViewConfig.shimmerHighlightColor = shimmerHighlightColor;
+    }
+    if (shimmerPeriod != null) StateViewConfig.shimmerPeriod = shimmerPeriod;
+    if (shimmerDirection != null) {
+      StateViewConfig.shimmerDirection = shimmerDirection;
+    }
     if (emptyTitle != null) StateViewConfig.emptyTitle = emptyTitle;
     if (emptyMessage != null) StateViewConfig.emptyMessage = emptyMessage;
     if (errorTitle != null) StateViewConfig.errorTitle = errorTitle;
