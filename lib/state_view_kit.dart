@@ -4,6 +4,7 @@ library state_view_kit;
 export 'src/view_status.dart';
 export 'src/state_view_config.dart';
 export 'src/state_view.dart';
+export 'src/views/state_message_config.dart';
 export 'src/views/state_message_view.dart';
 export 'src/shimmer/shimmer.dart';
 export 'src/shimmer/skeletons.dart';

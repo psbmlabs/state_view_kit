@@ -9,6 +9,7 @@ import 'shimmer/shimmer.dart';
 import 'shimmer/skeletons.dart';
 import 'state_view_config.dart';
 import 'view_status.dart';
+import 'views/state_message_config.dart';
 import 'views/state_message_view.dart';
 
 typedef StateDataBuilder<T> = Widget Function(BuildContext context, T data);
@@ -17,7 +18,11 @@ typedef StateErrorBuilder = Widget Function(
 typedef StateRetryBuilder = Widget Function(
     BuildContext context, VoidCallback retry);
 
-/// Shared look & behaviour options. Create one and reuse it across screens.
+/// Look & behaviour of a [StateView]. Create one and reuse it on many screens.
+///
+/// Each state can be customised with a [StateMessageConfig] (picture, title,
+/// text, button - each one optional). What you do not set falls back to the
+/// global styles in `StateViewConfig`, then to the built-in defaults.
 class StateViewOptions {
   /// Detect offline automatically (via connectivity_plus).
   final bool checkConnectivity;
@@ -25,26 +30,49 @@ class StateViewOptions {
   /// Retry automatically when the connection comes back after an error.
   final bool autoRetryOnReconnect;
 
+  // ── Loading ───────────────────────────────────────────────────────────────
+
   final LoadingStyle? loadingStyle;
 
   /// Custom loader used when [loadingStyle] is [LoadingStyle.loader].
   final LoaderSource? loader;
+
+  /// Size of the loader (default 80).
+  final double? loaderSize;
+
+  /// Text under the loader. Null = no text.
   final String? loadingMessage;
+  final TextStyle? loadingMessageStyle;
 
   /// Custom skeleton for [LoadingStyle.shimmer]. Build it with [ShimmerBox];
   /// StateView wraps it in a [Shimmer] for you.
   final Widget? skeleton;
 
-  // Full overrides
+  // ── Message states ────────────────────────────────────────────────────────
+
+  final StateMessageConfig? empty;
+  final StateMessageConfig? error;
+  final StateMessageConfig? offline;
+  final StateMessageConfig? success;
+
+  /// What the success state shows (see [SuccessDisplay]).
+  final SuccessDisplay successDisplay;
+
+  /// For [SuccessDisplay.messageThenContent]: how long the message stays.
+  final Duration successMessageDuration;
+
+  // ── Full overrides (replace the whole state with your own widget) ─────────
+
   final WidgetBuilder? loadingBuilder;
   final WidgetBuilder? emptyBuilder;
   final StateErrorBuilder? errorBuilder;
   final StateRetryBuilder? offlineBuilder;
 
-  // Texts / icons for the default views
+  // ── Simple text/icon shortcuts (the config objects above are more complete)
+
   final String? emptyTitle;
   final String? emptyMessage;
-  final IconData emptyIcon;
+  final IconData? emptyIcon;
   final String? emptyActionLabel;
   final String? errorTitle;
   final String? errorMessage;
@@ -60,15 +88,23 @@ class StateViewOptions {
     this.autoRetryOnReconnect = true,
     this.loadingStyle,
     this.loader,
+    this.loaderSize,
     this.loadingMessage,
+    this.loadingMessageStyle,
     this.skeleton,
+    this.empty,
+    this.error,
+    this.offline,
+    this.success,
+    this.successDisplay = SuccessDisplay.content,
+    this.successMessageDuration = const Duration(milliseconds: 1500),
     this.loadingBuilder,
     this.emptyBuilder,
     this.errorBuilder,
     this.offlineBuilder,
     this.emptyTitle,
     this.emptyMessage,
-    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyIcon,
     this.emptyActionLabel,
     this.errorTitle,
     this.errorMessage,
@@ -193,6 +229,9 @@ class _StateViewState<T> extends State<StateView<T>> {
   bool _offline = false;
   int _token = 0;
 
+  Timer? _successTimer;
+  bool _successMsgActive = false;
+
   StreamSubscription<T>? _sub;
   StreamSubscription<List<ConnectivityResult>>? _connSub;
 
@@ -204,6 +243,7 @@ class _StateViewState<T> extends State<StateView<T>> {
     super.initState();
     if (_o.checkConnectivity) _watchConnectivity();
     _start(notify: false);
+    if (_isManual && widget.status == ViewStatus.success) _enterSuccess();
   }
 
   @override
@@ -213,6 +253,11 @@ class _StateViewState<T> extends State<StateView<T>> {
         oldWidget.stream != widget.stream) {
       _start();
     }
+    if (_isManual &&
+        widget.status == ViewStatus.success &&
+        oldWidget.status != ViewStatus.success) {
+      _enterSuccess();
+    }
   }
 
   @override
@@ -220,8 +265,25 @@ class _StateViewState<T> extends State<StateView<T>> {
     _token++;
     _sub?.cancel();
     _connSub?.cancel();
+    _successTimer?.cancel();
     super.dispose();
   }
+
+  // ── Success message (message / message then content) ──────────────────────
+
+  void _enterSuccess() {
+    if (_o.successDisplay != SuccessDisplay.messageThenContent) return;
+    _successTimer?.cancel();
+    _successMsgActive = true;
+    _successTimer = Timer(_o.successMessageDuration, () {
+      if (mounted) setState(() => _successMsgActive = false);
+    });
+  }
+
+  bool get _showSuccessMessage =>
+      _o.successDisplay == SuccessDisplay.message ||
+      (_o.successDisplay == SuccessDisplay.messageThenContent &&
+          _successMsgActive);
 
   // ── Connectivity ──────────────────────────────────────────────────────────
 
@@ -307,9 +369,13 @@ class _StateViewState<T> extends State<StateView<T>> {
   }
 
   void _applyData(T d) {
+    final before = _status;
     _data = d;
     _error = null;
     _status = _checkEmpty(d) ? ViewStatus.empty : ViewStatus.success;
+    if (_status == ViewStatus.success && before != ViewStatus.success) {
+      _enterSuccess();
+    }
   }
 
   bool _checkEmpty(T? d) {
@@ -357,47 +423,110 @@ class _StateViewState<T> extends State<StateView<T>> {
         return Shimmer(child: _o.skeleton ?? const ShimmerList());
       case LoadingStyle.loader:
         return Center(
-          child: AppLoader(source: _o.loader, message: _o.loadingMessage),
+          child: AppLoader(
+            source: _o.loader,
+            size: _o.loaderSize ?? 80,
+            message: _o.loadingMessage,
+            messageStyle: _o.loadingMessageStyle,
+          ),
         );
     }
   }
 
+  /// Layers: this screen's config -> simple shortcuts -> global style -> default.
+  StateMessageConfig _cfg(ViewStatus s) {
+    final retry = _o.retryLabel ?? StateViewConfig.retryLabel;
+    final StateMessageConfig builtin;
+    final StateMessageConfig legacy;
+    final StateMessageConfig? global;
+    final StateMessageConfig? mine;
+
+    switch (s) {
+      case ViewStatus.empty:
+        builtin = StateMessageConfig(
+          visual: const StateVisual.icon(Icons.inbox_outlined),
+          color: StateViewConfig.primaryColor,
+          title: StateViewConfig.emptyTitle,
+          message: StateViewConfig.emptyMessage,
+        );
+        legacy = StateMessageConfig(
+          visual: _o.emptyIcon == null ? null : StateVisual.icon(_o.emptyIcon!),
+          title: _o.emptyTitle,
+          message: _o.emptyMessage,
+          actionLabel: _o.emptyActionLabel,
+        );
+        global = StateViewConfig.emptyStyle;
+        mine = _o.empty;
+        break;
+      case ViewStatus.error:
+        builtin = StateMessageConfig(
+          visual: const StateVisual.icon(Icons.error_outline_rounded),
+          color: Colors.redAccent,
+          title: StateViewConfig.errorTitle,
+          message: StateViewConfig.errorMessage,
+          actionLabel: retry,
+          actionIcon: Icons.refresh_rounded,
+        );
+        legacy = StateMessageConfig(
+          title: _o.errorTitle,
+          message: _o.errorMessage,
+        );
+        global = StateViewConfig.errorStyle;
+        mine = _o.error;
+        break;
+      case ViewStatus.offline:
+        builtin = StateMessageConfig(
+          visual: const StateVisual.icon(Icons.wifi_off_rounded),
+          color: Colors.orange,
+          title: StateViewConfig.offlineTitle,
+          message: StateViewConfig.offlineMessage,
+          actionLabel: retry,
+          actionIcon: Icons.refresh_rounded,
+        );
+        legacy = StateMessageConfig(
+          title: _o.offlineTitle,
+          message: _o.offlineMessage,
+        );
+        global = StateViewConfig.offlineStyle;
+        mine = _o.offline;
+        break;
+      case ViewStatus.success:
+        builtin = StateMessageConfig(
+          visual: const StateVisual.icon(Icons.check_circle_outline_rounded),
+          color: Colors.green,
+          title: StateViewConfig.successTitle,
+          message: StateViewConfig.successMessage,
+        );
+        legacy = const StateMessageConfig();
+        global = StateViewConfig.successStyle;
+        mine = _o.success;
+        break;
+      case ViewStatus.loading:
+        return const StateMessageConfig();
+    }
+
+    const none = StateMessageConfig();
+    return (mine ?? none).merge(legacy.merge((global ?? none).merge(builtin)));
+  }
+
   Widget _content(ViewStatus s) {
-    final retryLabel = _o.retryLabel ?? StateViewConfig.retryLabel;
     switch (s) {
       case ViewStatus.loading:
         return _loading();
       case ViewStatus.success:
+        if (_showSuccessMessage) {
+          return StateMessageView.config(_cfg(s));
+        }
         return widget.builder(context, _currentData as T);
       case ViewStatus.empty:
         return _o.emptyBuilder?.call(context) ??
-            StateMessageView(
-              icon: _o.emptyIcon,
-              title: _o.emptyTitle ?? StateViewConfig.emptyTitle,
-              message: _o.emptyMessage ?? StateViewConfig.emptyMessage,
-              actionLabel: _o.emptyActionLabel,
-              onAction: _retry,
-            );
+            StateMessageView.config(_cfg(s), onAction: _retry);
       case ViewStatus.error:
         return _o.errorBuilder?.call(context, _currentError, _retry) ??
-            StateMessageView(
-              icon: Icons.error_outline_rounded,
-              title: _o.errorTitle ?? StateViewConfig.errorTitle,
-              message: _o.errorMessage ?? StateViewConfig.errorMessage,
-              actionLabel: retryLabel,
-              onAction: _retry,
-              color: Colors.redAccent,
-            );
+            StateMessageView.config(_cfg(s), onAction: _retry);
       case ViewStatus.offline:
         return _o.offlineBuilder?.call(context, _retry) ??
-            StateMessageView(
-              icon: Icons.wifi_off_rounded,
-              title: _o.offlineTitle ?? StateViewConfig.offlineTitle,
-              message: _o.offlineMessage ?? StateViewConfig.offlineMessage,
-              actionLabel: retryLabel,
-              onAction: _retry,
-              color: Colors.orange,
-            );
+            StateMessageView.config(_cfg(s), onAction: _retry);
     }
   }
 
@@ -417,6 +546,8 @@ class _StateViewState<T> extends State<StateView<T>> {
   @override
   Widget build(BuildContext context) {
     final s = _resolve();
+    final Object key =
+        (s == ViewStatus.success && _showSuccessMessage) ? 'successMessage' : s;
     return AnimatedSwitcher(
       duration: _o.transitionDuration,
       switchInCurve: Curves.easeOutCubic,
@@ -427,7 +558,7 @@ class _StateViewState<T> extends State<StateView<T>> {
         alignment: Alignment.topCenter,
         children: [...previous, if (current != null) current],
       ),
-      child: KeyedSubtree(key: ValueKey<ViewStatus>(s), child: _content(s)),
+      child: KeyedSubtree(key: ValueKey<Object>(key), child: _content(s)),
     );
   }
 }

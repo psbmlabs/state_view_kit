@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.2.0
+  state_view_kit: ^3.3.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -235,6 +235,75 @@ See them all live (tap a tile to copy its code):
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
+
+### Customize every state
+
+Each state (loading, empty, error, offline, success) can have its own picture, loader, text and button. Every part is optional: show it, hide it, or restyle it.
+
+```dart
+final options = StateViewOptions(
+  // LOADING: which loader, how big, and the text under it (null = no text)
+  loadingStyle: LoadingStyle.loader,
+  loader: LoaderSource.spinner(SpinnerType.ringComet, color: Colors.deepPurple),
+  loaderSize: 90,
+  loadingMessage: 'Loading products...',
+
+  // EMPTY: icon + title + text
+  empty: StateMessageConfig(
+    visual: const StateVisual.icon(Icons.shopping_bag_outlined),
+    title: 'No products yet',
+    message: 'Try another search',
+  ),
+
+  // ERROR: a Lottie animation, a title, no small text, custom button label
+  error: StateMessageConfig(
+    visual: StateVisual.lottie(asset: 'assets/error.json', size: 140),
+    title: 'Oops!',
+    showMessage: false,
+    actionLabel: 'Try again',
+  ),
+
+  // OFFLINE: only an icon, nothing else
+  offline: StateMessageConfig.iconOnly(icon: Icons.cloud_off_rounded, color: Colors.orange),
+
+  // SUCCESS: show only a message (no content), with icon + text
+  success: const StateMessageConfig(title: 'Order placed', message: 'Thank you!'),
+  successDisplay: SuccessDisplay.message,
+);
+
+StateView<Order>.future(future: repo.load, options: options, builder: (_, order) => OrderView(order));
+```
+
+**What you can set in `StateMessageConfig`:**
+
+| Field | Meaning |
+|---|---|
+| `visual` | `StateVisual.icon(...)`, `.lottie(...)`, `.svg(...)`, `.image(...)`, `.loader(LoaderSource...)`, `.widget(...)` |
+| `title`, `message` | texts |
+| `actionLabel`, `actionIcon`, `onAction`, `action` | the button (or your own widget) |
+| `showVisual`, `showTitle`, `showMessage`, `showAction` | turn a part on or off |
+| `color`, `titleStyle`, `messageStyle`, `spacing`, `padding` | look |
+
+Shortcuts: `StateMessageConfig.iconOnly(icon: ...)` (picture only) and `StateMessageConfig.textOnly(title: ..., message: ...)` (text only).
+
+**Success** (`successDisplay`):
+
+- `SuccessDisplay.content` (default): your `builder` content.
+- `SuccessDisplay.message`: only the success message, no content (good for "saved" / "order placed" screens).
+- `SuccessDisplay.messageThenContent`: the message first, then your content after `successMessageDuration` (default 1.5 s).
+
+**App-wide defaults** (so you do not repeat yourself on every screen):
+
+```dart
+StateViewConfig.configure(
+  emptyStyle: StateMessageConfig(visual: StateVisual.lottie(asset: 'assets/empty.json')),
+  errorStyle: const StateMessageConfig(title: 'Something broke'),
+  successTitle: 'Done',
+);
+```
+
+Priority: the screen's `StateViewOptions` wins, then `StateViewConfig` styles, then the built-in defaults.
+To replace a whole state with your own widget use `emptyBuilder`, `errorBuilder`, `offlineBuilder` or `loadingBuilder`.
 
 ### Speed and options
 

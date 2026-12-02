@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'loader/loader_source.dart';
 import 'view_status.dart';
+import 'views/state_message_config.dart';
 
 /// Global defaults for the whole package. Call [StateViewConfig.configure]
 /// once (for example in `main()`).
@@ -27,6 +28,15 @@ class StateViewConfig {
   static String offlineTitle = 'You are offline';
   static String offlineMessage = 'Check your internet connection and try again.';
   static String retryLabel = 'Retry';
+  static String successTitle = 'Done';
+  static String? successMessage;
+
+  /// App-wide look of each message state (picture, texts, button ...).
+  /// A `StateViewOptions` on a single screen still wins over these.
+  static StateMessageConfig? emptyStyle;
+  static StateMessageConfig? errorStyle;
+  static StateMessageConfig? offlineStyle;
+  static StateMessageConfig? successStyle;
 
   static void configure({
     GlobalKey<NavigatorState>? navigatorKey,
@@ -41,6 +51,12 @@ class StateViewConfig {
     String? offlineTitle,
     String? offlineMessage,
     String? retryLabel,
+    String? successTitle,
+    String? successMessage,
+    StateMessageConfig? emptyStyle,
+    StateMessageConfig? errorStyle,
+    StateMessageConfig? offlineStyle,
+    StateMessageConfig? successStyle,
   }) {
     if (navigatorKey != null) StateViewConfig.navigatorKey = navigatorKey;
     if (defaultLoader != null) StateViewConfig.defaultLoader = defaultLoader;
@@ -56,5 +72,11 @@ class StateViewConfig {
     if (offlineTitle != null) StateViewConfig.offlineTitle = offlineTitle;
     if (offlineMessage != null) StateViewConfig.offlineMessage = offlineMessage;
     if (retryLabel != null) StateViewConfig.retryLabel = retryLabel;
+    if (successTitle != null) StateViewConfig.successTitle = successTitle;
+    if (successMessage != null) StateViewConfig.successMessage = successMessage;
+    if (emptyStyle != null) StateViewConfig.emptyStyle = emptyStyle;
+    if (errorStyle != null) StateViewConfig.errorStyle = errorStyle;
+    if (offlineStyle != null) StateViewConfig.offlineStyle = offlineStyle;
+    if (successStyle != null) StateViewConfig.successStyle = successStyle;
   }
 }

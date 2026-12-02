@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.2.0
+  state_view_kit: ^3.3.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -235,6 +235,75 @@ SpinnerLoader(type: SpinnerType.dotsOrbit, size: 64)
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
+
+### প্রতিটি state নিজের মতো করে সাজানো
+
+প্রতিটি state-এর (loading, empty, error, offline, success) নিজস্ব ছবি, loader, লেখা ও বোতাম ঠিক করা যায়। প্রতিটি অংশ ঐচ্ছিক: দেখাও, লুকাও, বা নিজের মতো সাজাও।
+
+```dart
+final options = StateViewOptions(
+  // LOADING: কোন loader, কত বড়, আর তার নিচের লেখা (null হলে লেখা থাকবে না)
+  loadingStyle: LoadingStyle.loader,
+  loader: LoaderSource.spinner(SpinnerType.ringComet, color: Colors.deepPurple),
+  loaderSize: 90,
+  loadingMessage: 'লোড হচ্ছে...',
+
+  // EMPTY: icon + title + লেখা
+  empty: StateMessageConfig(
+    visual: const StateVisual.icon(Icons.shopping_bag_outlined),
+    title: 'এখনো কোনো পণ্য নেই',
+    message: 'অন্যভাবে খুঁজে দেখুন',
+  ),
+
+  // ERROR: Lottie animation, title, ছোট লেখা নেই, বোতামের নিজস্ব নাম
+  error: StateMessageConfig(
+    visual: StateVisual.lottie(asset: 'assets/error.json', size: 140),
+    title: 'ইস!',
+    showMessage: false,
+    actionLabel: 'আবার চেষ্টা করুন',
+  ),
+
+  // OFFLINE: শুধু icon, আর কিছু না
+  offline: StateMessageConfig.iconOnly(icon: Icons.cloud_off_rounded, color: Colors.orange),
+
+  // SUCCESS: শুধু message দেখাও (content না), icon + লেখা সহ
+  success: const StateMessageConfig(title: 'অর্ডার সম্পন্ন', message: 'ধন্যবাদ!'),
+  successDisplay: SuccessDisplay.message,
+);
+
+StateView<Order>.future(future: repo.load, options: options, builder: (_, order) => OrderView(order));
+```
+
+**`StateMessageConfig`-এ যা যা ঠিক করা যায়:**
+
+| Field | মানে |
+|---|---|
+| `visual` | `StateVisual.icon(...)`, `.lottie(...)`, `.svg(...)`, `.image(...)`, `.loader(LoaderSource...)`, `.widget(...)` |
+| `title`, `message` | লেখা |
+| `actionLabel`, `actionIcon`, `onAction`, `action` | বোতাম (বা তোমার নিজের widget) |
+| `showVisual`, `showTitle`, `showMessage`, `showAction` | কোনো অংশ চালু বা বন্ধ |
+| `color`, `titleStyle`, `messageStyle`, `spacing`, `padding` | চেহারা |
+
+Shortcut: `StateMessageConfig.iconOnly(icon: ...)` (শুধু ছবি) এবং `StateMessageConfig.textOnly(title: ..., message: ...)` (শুধু লেখা)।
+
+**Success** (`successDisplay`):
+
+- `SuccessDisplay.content` (default): তোমার `builder`-এর content।
+- `SuccessDisplay.message`: শুধু success message, content না ("সেভ হয়েছে" / "অর্ডার হয়েছে" ধরনের screen-এর জন্য)।
+- `SuccessDisplay.messageThenContent`: আগে message, তারপর `successMessageDuration` (default ১.৫ সেকেন্ড) পরে তোমার content।
+
+**পুরো app-এর default** (প্রতি screen-এ বারবার না লিখতে):
+
+```dart
+StateViewConfig.configure(
+  emptyStyle: StateMessageConfig(visual: StateVisual.lottie(asset: 'assets/empty.json')),
+  errorStyle: const StateMessageConfig(title: 'কিছু একটা ভুল হয়েছে'),
+  successTitle: 'সম্পন্ন',
+);
+```
+
+অগ্রাধিকার: screen-এর `StateViewOptions` সবার আগে, তারপর `StateViewConfig`-এর style, তারপর built-in default।
+কোনো state পুরোপুরি নিজের widget দিয়ে বদলাতে `emptyBuilder`, `errorBuilder`, `offlineBuilder` বা `loadingBuilder` ব্যবহার করো।
 
 ### Speed ও অন্যান্য option
 

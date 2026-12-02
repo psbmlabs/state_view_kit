@@ -1,3 +1,16 @@
+## 3.3.0
+
+* Customize every state: `StateViewOptions(empty:, error:, offline:, success:)` take a `StateMessageConfig`
+  with a picture (`StateVisual`: icon, Lottie, SVG, image, any loader or widget), title, text and button -
+  each part can be shown, hidden or restyled (`showVisual`, `showTitle`, `showMessage`, `showAction`,
+  `StateMessageConfig.iconOnly`, `StateMessageConfig.textOnly`).
+* Success state: `successDisplay` = `content` (default), `message` (only the success message) or
+  `messageThenContent` (message first, then your content after `successMessageDuration`).
+* Loading: `loaderSize`, `loadingMessage` (text under the loader, null = no text), `loadingMessageStyle`.
+* App-wide defaults: `StateViewConfig.configure(emptyStyle:, errorStyle:, offlineStyle:, successStyle:,
+  successTitle:, successMessage:)`.
+* `StateMessageView` takes a `config`; `StateViewOptions.emptyIcon` is now nullable.
+
 ## 3.2.0
 
 * Speed control for the built-in loaders: `speed` (multiplier) and `duration` (exact loop time) on
