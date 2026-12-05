@@ -340,6 +340,11 @@ class NetworkMonitor extends ChangeNotifier with WidgetsBindingObserver {
     _heartbeatTimer = Timer(h, _evaluate);
   }
 
+  /// For demos and tests: pretend the internet is `online` / `offline` right
+  /// now, so you can see your design without touching Wi-Fi. The next real
+  /// check (for example the Retry button) replaces it with the real status.
+  void simulate(NetworkStatus status) => _set(status);
+
   /// Tell the monitor a request just failed (put it in your Dio / http error
   /// handler). It checks right away instead of waiting for a system event.
   void reportFailure() {

@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.7.0
+  state_view_kit: ^3.7.1
 ```
 
 From GitHub (before it is on pub.dev):
@@ -373,6 +373,8 @@ NetworkMonitor.configure(const NetworkMonitorOptions(heartbeat: Duration(seconds
 ```
 
 When no system event exists (the router silently loses its uplink), nothing can notice it instantly without checking regularly. Two ways: the `heartbeat` above, or call `NetworkMonitor.instance.reportFailure()` in your HTTP error handler (Dio interceptor, http catch) so a failed request triggers an immediate check. `StateView` already does this after an error.
+
+**Preview your design without touching Wi-Fi:** `NetworkMonitor.instance.simulate(NetworkStatus.offline)` (and `NetworkStatus.online`). The Retry button then brings the real status back.
 
 **Anywhere inside a screen:**
 

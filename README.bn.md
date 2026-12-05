@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.7.0
+  state_view_kit: ^3.7.1
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -373,6 +373,8 @@ NetworkMonitor.configure(const NetworkMonitorOptions(heartbeat: Duration(seconds
 ```
 
 যখন কোনো system event আসে না (router-এর upstream নীরবে চলে গেলে), নিয়মিত যাচাই ছাড়া সেটা সঙ্গে সঙ্গে ধরা অসম্ভব। দুটো উপায়: উপরের `heartbeat`, অথবা তোমার HTTP error handler-এ (Dio interceptor, http catch) `NetworkMonitor.instance.reportFailure()` ডাকো, তাহলে একটা request ব্যর্থ হলেই সঙ্গে সঙ্গে যাচাই হবে। `StateView` error-এর পরে এটা নিজেই করে।
+
+**Wi-Fi না ছুঁয়ে নিজের design দেখতে:** `NetworkMonitor.instance.simulate(NetworkStatus.offline)` (আর `NetworkStatus.online`)। এরপর Retry চাপলে আসল অবস্থা ফিরে আসে।
 
 **screen-এর ভেতরে যেকোনো জায়গায়:**
 

@@ -1,3 +1,7 @@
+## 3.7.1
+
+* `NetworkMonitor.instance.simulate(NetworkStatus.offline)` to preview your design without touching Wi-Fi.
+
 ## 3.7.0
 
 * **Faster offline detection.** Wi-Fi / data switched off is reported after only 300 ms (`interfaceLostDelay`);
