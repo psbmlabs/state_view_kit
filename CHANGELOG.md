@@ -1,3 +1,18 @@
+## 3.8.1
+
+* Fix: `PullRefreshController` called the protected `notifyListeners()` from outside the class.
+
+## 3.8.0
+
+* **Pull to refresh** with YOUR loader: `PullToRefresh(onRefresh:, loader: LoaderSource..., child: ListView(...))`.
+  Use any loader of the package (orbs fill while you pull, the 109 spinners, Lottie, SVG, image, widget) or design
+  your own indicator with `indicatorBuilder` (`PullRefreshInfo`: phase, progress, shown, isRefreshing ...).
+  Options: `triggerDistance`, `extent`, `pushContent`, `haptics`, `indicatorBackground`, `PullRefreshController`
+  for starting a refresh from code.
+* `StateView`: `StateViewOptions(pullToRefresh: PullRefreshConfig(...))` + optional `onRefresh`.
+  `.future` reloads silently (the list stays visible; if the reload fails the data stays and `onError` is called),
+  `.stream` re-subscribes, `.status` calls your `onRefresh`. The empty / error / offline views can be pulled too.
+
 ## 3.7.1
 
 * `NetworkMonitor.instance.simulate(NetworkStatus.offline)` to preview your design without touching Wi-Fi.

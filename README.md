@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.7.1
+  state_view_kit: ^3.8.1
 ```
 
 From GitHub (before it is on pub.dev):
@@ -235,6 +235,69 @@ See them all live (tap a tile to copy its code):
 ```dart
 Scaffold(body: SpinnerGallery(color: Colors.deepPurple))
 ```
+
+### Pull to refresh (with your own loader)
+
+Use any loader of this package as the refresh indicator, or design your own widget. You handle the actual refresh yourself in `onRefresh` (Provider, BLoC, Riverpod, anything).
+
+```dart
+// 1. Standalone: any vertical scroll view
+PullToRefresh(
+  onRefresh: () => productProvider.reload(),          // you handle it
+  loader: LoaderSource.spinner(SpinnerType.ringComet, color: Colors.orange),
+  child: ListView.builder(...),
+)
+
+// the orbs fill with water while you pull
+PullToRefresh(
+  onRefresh: reload,
+  loader: LoaderSource.liquid(letter: 'P'),           // or watch, Lottie, SVG, image, any widget
+  child: ListView(...),
+)
+
+// 2. Your own indicator widget
+PullToRefresh(
+  onRefresh: reload,
+  pushContent: true,                                  // push the list down (header style)
+  indicatorBuilder: (context, info) => MyIndicator(info),
+  child: ListView(...),
+)
+
+// 3. Inside StateView: one line to turn it on
+StateView<List<Product>>.future(
+  future: repo.fetchProducts,
+  options: StateViewOptions(
+    pullToRefresh: PullRefreshConfig(loader: LoaderSource.liquid(letter: 'P')),
+  ),
+  builder: (context, items) => ListView(...),         // must be a scroll view
+)
+```
+
+What your own indicator gets (`PullRefreshInfo`):
+
+| Field | Meaning |
+|---|---|
+| `phase` | `idle`, `pulling`, `armed` (release now to refresh), `refreshing`, `done` |
+| `progress` | 0 to 1 while pulling (1 = armed), stays 1 while refreshing |
+| `shown`, `extent` | visible pixels of the indicator area / its full height |
+| `isRefreshing`, `isArmed`, `isDone` | shortcuts |
+
+Options (`PullToRefresh` or `PullRefreshConfig`): `triggerDistance` (default 90 px), `extent` (64), `pushContent`, `haptics`, `indicatorBackground`, `completeDelay`, `onPhaseChanged`, `onError`, `enabled`.
+Start a refresh from your own code (a button, a push message):
+
+```dart
+final refresh = PullRefreshController();
+PullToRefresh(controller: refresh, onRefresh: reload, child: ListView(...));
+refresh.refresh();          // shows the indicator and runs onRefresh
+```
+
+**In `StateView`:**
+- `.future` reloads silently: the list stays visible while loading. If the reload fails the old data stays and `PullRefreshConfig(onError: ...)` is called (show a snackbar there).
+- `.stream` listens again. `.status` (Provider, BLoC, Riverpod) needs your own `onRefresh: () => ...`.
+- Give `onRefresh:` to replace the default behaviour with your own.
+- The empty, error and offline views can be pulled down too.
+
+Notes: the scroll view should be the direct child (a `ListView`, `GridView`, `CustomScrollView` ...). Short lists can be pulled as well. By default the scroll views below use the same clamping physics on Android and iOS so the gesture feels identical; set `keepPlatformPhysics: true` to keep iOS bounce.
 
 ### No internet: `NetworkGuard`
 

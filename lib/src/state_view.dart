@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'loader/app_loader.dart';
 import 'loader/loader_source.dart';
 import 'network/network_monitor.dart';
+import 'refresh/pull_to_refresh.dart';
 import 'shimmer/shimmer.dart';
 import 'shimmer/skeletons.dart';
 import 'state_view_config.dart';
@@ -72,6 +73,11 @@ class StateViewOptions {
   /// For [SuccessDisplay.messageThenContent]: how long the message stays.
   final Duration successMessageDuration;
 
+  /// Pull to refresh. Give a [PullRefreshConfig] to turn it on (with any
+  /// loader of the package or your own indicator). Needs `onRefresh` in manual
+  /// (`.status`) mode; `.future` and `.stream` reload by themselves.
+  final PullRefreshConfig? pullToRefresh;
+
   // ── Full overrides (replace the whole state with your own widget) ─────────
 
   final WidgetBuilder? loadingBuilder;
@@ -114,6 +120,7 @@ class StateViewOptions {
     this.success,
     this.successDisplay = SuccessDisplay.content,
     this.successMessageDuration = const Duration(milliseconds: 1500),
+    this.pullToRefresh,
     this.loadingBuilder,
     this.emptyBuilder,
     this.errorBuilder,
@@ -148,6 +155,11 @@ class StateView<T> extends StatefulWidget {
   final bool Function(T data)? isEmpty;
   final VoidCallback? onRetry;
 
+  /// Called by pull to refresh (when `options.pullToRefresh` is set).
+  /// `.future`: replaces the default silent reload. `.stream`: replaces the
+  /// default re-subscribe. `.status`: required to enable pull to refresh.
+  final Future<void> Function()? onRefresh;
+
   // Manual mode
   final ViewStatus? status;
   final T? data;
@@ -166,6 +178,7 @@ class StateView<T> extends StatefulWidget {
     required this.options,
     this.isEmpty,
     this.onRetry,
+    this.onRefresh,
     this.status,
     this.data,
     this.error,
@@ -182,6 +195,7 @@ class StateView<T> extends StatefulWidget {
     StateViewOptions options = const StateViewOptions(),
     bool Function(T data)? isEmpty,
     VoidCallback? onRetry,
+    Future<void> Function()? onRefresh,
     Object? reloadKey,
   }) : this._(
           key: key,
@@ -189,6 +203,7 @@ class StateView<T> extends StatefulWidget {
           options: options,
           isEmpty: isEmpty,
           onRetry: onRetry,
+          onRefresh: onRefresh,
           futureFactory: future,
           reloadKey: reloadKey,
         );
@@ -201,6 +216,7 @@ class StateView<T> extends StatefulWidget {
     StateViewOptions options = const StateViewOptions(),
     bool Function(T data)? isEmpty,
     VoidCallback? onRetry,
+    Future<void> Function()? onRefresh,
     Object? reloadKey,
   }) : this._(
           key: key,
@@ -208,6 +224,7 @@ class StateView<T> extends StatefulWidget {
           options: options,
           isEmpty: isEmpty,
           onRetry: onRetry,
+          onRefresh: onRefresh,
           stream: stream,
           reloadKey: reloadKey,
         );
@@ -223,12 +240,14 @@ class StateView<T> extends StatefulWidget {
     StateViewOptions options = const StateViewOptions(),
     bool Function(T data)? isEmpty,
     VoidCallback? onRetry,
+    Future<void> Function()? onRefresh,
   }) : this._(
           key: key,
           builder: builder,
           options: options,
           isEmpty: isEmpty,
           onRetry: onRetry,
+          onRefresh: onRefresh,
           status: status,
           data: data,
           error: error,
@@ -536,6 +555,74 @@ class _StateViewState<T> extends State<StateView<T>> {
     return (mine ?? none).merge(legacy.merge((global ?? none).merge(builtin)));
   }
 
+  // ── Pull to refresh ───────────────────────────────────────────────────────
+
+  bool get _refreshEnabled =>
+      _o.pullToRefresh != null && (widget.onRefresh != null || !_isManual);
+
+  Future<void> _doRefresh() async {
+    final custom = widget.onRefresh;
+    if (custom != null) {
+      await custom();
+      return;
+    }
+    if (widget.futureFactory != null) {
+      await _reloadSilently();
+    } else if (widget.stream != null) {
+      _start(notify: false);
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+    }
+  }
+
+  /// Reloads without showing the loading state. If it fails and there is
+  /// already data, the data stays and `PullRefreshConfig.onError` is called.
+  Future<void> _reloadSilently() async {
+    final token = ++_token;
+    try {
+      final r = await widget.futureFactory!();
+      if (!mounted || token != _token) return;
+      setState(() => _applyData(r));
+    } catch (e, st) {
+      if (!mounted || token != _token) return;
+      final hasData = _data != null &&
+          (_status == ViewStatus.success || _status == ViewStatus.empty);
+      if (hasData) {
+        _o.pullToRefresh?.onError?.call(e, st);
+      } else {
+        setState(() {
+          _error = e;
+          _status = ViewStatus.error;
+        });
+      }
+      _net?.recheck();
+    }
+  }
+
+  /// A message view the user can pull down (the whole area is draggable).
+  Widget _message(ViewStatus s) {
+    if (!_refreshEnabled) {
+      return StateMessageView.config(_cfg(s), onAction: _retry);
+    }
+    final msg =
+        StateMessageView.config(_cfg(s), onAction: _retry, inline: true);
+    return _o.pullToRefresh!.build(
+      onRefresh: _doRefresh,
+      child: LayoutBuilder(
+        builder: (context, c) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: c.hasBoundedHeight ? c.maxHeight : 0,
+            ),
+            child: Center(
+              child: Padding(padding: const EdgeInsets.all(24), child: msg),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _content(ViewStatus s) {
     switch (s) {
       case ViewStatus.loading:
@@ -544,16 +631,16 @@ class _StateViewState<T> extends State<StateView<T>> {
         if (_showSuccessMessage) {
           return StateMessageView.config(_cfg(s));
         }
-        return widget.builder(context, _currentData as T);
+        final content = widget.builder(context, _currentData as T);
+        if (!_refreshEnabled) return content;
+        return _o.pullToRefresh!.build(onRefresh: _doRefresh, child: content);
       case ViewStatus.empty:
-        return _o.emptyBuilder?.call(context) ??
-            StateMessageView.config(_cfg(s), onAction: _retry);
+        return _o.emptyBuilder?.call(context) ?? _message(s);
       case ViewStatus.error:
         return _o.errorBuilder?.call(context, _currentError, _retry) ??
-            StateMessageView.config(_cfg(s), onAction: _retry);
+            _message(s);
       case ViewStatus.offline:
-        return _o.offlineBuilder?.call(context, _retry) ??
-            StateMessageView.config(_cfg(s), onAction: _retry);
+        return _o.offlineBuilder?.call(context, _retry) ?? _message(s);
     }
   }
 
