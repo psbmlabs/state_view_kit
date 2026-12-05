@@ -24,7 +24,7 @@
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.5.0
+  state_view_kit: ^3.7.0
 ```
 
 pub.dev-এ publish করার আগে GitHub থেকে:
@@ -246,11 +246,44 @@ MaterialApp(
 )
 ```
 
+**সবচেয়ে সহজ উপায়: শুধু একটা widget design করো, package-এর হাতে দিয়ে দাও।**
+
+```dart
+MaterialApp(
+  builder: (context, child) => NetworkGuard.toast(   // popup, fullScreen, banner, toast, bottomSheet
+    offline: const MyNoInternetWidget(),             // তোমার নিজের widget
+    child: child!,
+  ),
+)
+
+class MyNoInternetWidget extends StatelessWidget {
+  const MyNoInternetWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final info = NetworkGuardInfo.of(context);       // retry, isRetrying, dismiss
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.wifi_off),
+        title: const Text('ইন্টারনেট নেই'),
+        trailing: TextButton(
+          onPressed: info.isRetrying ? null : info.retry,
+          child: Text(info.isRetrying ? '...' : 'আবার চেষ্টা'),
+        ),
+      ),
+    );
+  }
+}
+```
+
+তুমি যা design করবে, ইন্টারনেট না থাকা পর্যন্ত সেটাই দেখাবে, ফিরে এলে সরে যাবে। কোথায় দেখাবে: `NetworkGuard.popup` (মাঝখানে, app আটকে দেয়), `.fullScreen` (পুরো page), `.banner` (উপরে), `.toast` (নিচে), `.bottomSheet`।
+ঐচ্ছিক `backOnline: MyBackOnlineWidget()` দিলে সংযোগ ফিরলে একটু সময়ের জন্য সেটা দেখায়।
+
 **তৈরি চেহারা বেছে নাও** এবং তার লেখা / icon বদলাও:
 
 ```dart
 NetworkGuard(
-  style: NetworkGuardStyle.toast,        // card, banner, toast, bottomSheet
+  style: NetworkGuardStyle.toast,        // card, glass, fullPage, banner, pill, toast, snackbar, bottomSheet
   showBackOnline: true,                  // সংযোগ ফিরলে ছোট "Back online" বার্তা
   config: const StateMessageConfig(
     title: 'সংযোগ নেই',
@@ -278,6 +311,69 @@ NetworkGuard(
 
 আরও option: `barrierColor`, `barrierBlur`, `dismissible`, `safeArea`, `transitionDuration`, `backOnlineBuilder`, `onStatusChanged`।
 
+**৮টা premium তৈরি style** (`style:`):
+
+| Style | চেহারা | পেছনের app |
+|---|---|---|
+| `card` (default) | মাঝখানে card, স্পন্দিত icon | আটকে যায় |
+| `glass` | ঝাপসা পর্দার উপর কাচের মতো card | আটকে যায় |
+| `fullPage` | পুরো page, বড় স্পন্দিত icon | আটকে যায় |
+| `banner` | উপরে রঙিন বার | চালু থাকে |
+| `pill` | উপরে ছোট "Offline" pill, স্পন্দিত বিন্দু | চালু থাকে |
+| `toast` | নিচে ভাসমান card | চালু থাকে |
+| `snackbar` | নিচের কিনারায় বার, retry-র সময় progress রেখা | চালু থাকে |
+| `bottomSheet` | নিচ থেকে sheet | আটকে যায় |
+
+**"Back online": কিছুই না, একটা বার্তা, বা আলাদা design।**
+
+```dart
+// ১. কিছুই দেখাবে না (default)
+NetworkGuard(child: child!)
+
+// ২. built-in "Back online" বার্তা
+NetworkGuard(showBackOnline: true, child: child!)
+
+// ৩. আলাদা design: offline-এ পর্দা ঢাকা card, ফিরে এলে ছোট pill
+NetworkGuard(
+  style: NetworkGuardStyle.glass,
+  backOnlineStyle: NetworkGuardStyle.pill,
+  backOnlineConfig: const StateMessageConfig(title: 'আবার সংযুক্ত'),
+  backOnlineDuration: const Duration(seconds: 3),
+  child: child!,
+)
+
+// ৪. দুটোই নিজের widget
+NetworkGuard.popup(
+  offline: const MyNoInternetCard(),
+  backOnline: const MyWelcomeBackToast(),      // ঐচ্ছিক
+  child: child!,
+)
+
+// widget দিলেও কিছু দেখাতে না চাইলে
+NetworkGuard(backOnline: const MyToast(), showBackOnline: false, child: child!)
+```
+
+আরও আছে `backOnlinePlacement`, `backOnlineBlocking`।
+
+**কত দ্রুত ধরে? (আর আরও দ্রুত করার উপায়)**
+
+- Wi-Fi / mobile data বন্ধ বা airplane mode: Android / iOS জানানোর প্রায় **৩০০ মিলিসেকেন্ড** পরে।
+- Wi-Fi আছে কিন্তু ইন্টারনেট নেই: প্রায় **১.২ সেকেন্ড** (একবার ব্যর্থ, তারপর আরেকবার দেখে)।
+- যাচাই হলো public IP-তে ছোট একটা TCP সংযোগ। DNS বা data খরচ নেই, আর route না থাকলে প্রায় সঙ্গে সঙ্গে ব্যর্থ হয়।
+
+```dart
+// একদম অপেক্ষা ছাড়া (Wi-Fi <-> mobile বদলের খুব ছোট মুহূর্তে offline UI ঝলকাতে পারে)
+NetworkMonitor.configure(const NetworkMonitorOptions.instant());
+
+// সবচেয়ে সস্তা: শুধু network interface দেখে
+NetworkMonitor.configure(const NetworkMonitorOptions.batterySaver());
+
+// app খোলা থাকলে প্রতি ১৫ সেকেন্ডে যাচাই, যাতে নীরবে মরা সংযোগও ধরা পড়ে
+NetworkMonitor.configure(const NetworkMonitorOptions(heartbeat: Duration(seconds: 15)));
+```
+
+যখন কোনো system event আসে না (router-এর upstream নীরবে চলে গেলে), নিয়মিত যাচাই ছাড়া সেটা সঙ্গে সঙ্গে ধরা অসম্ভব। দুটো উপায়: উপরের `heartbeat`, অথবা তোমার HTTP error handler-এ (Dio interceptor, http catch) `NetworkMonitor.instance.reportFailure()` ডাকো, তাহলে একটা request ব্যর্থ হলেই সঙ্গে সঙ্গে যাচাই হবে। `StateView` error-এর পরে এটা নিজেই করে।
+
 **screen-এর ভেতরে যেকোনো জায়গায়:**
 
 ```dart
@@ -298,7 +394,7 @@ await NetworkMonitor.instance.recheck();            // এখনই যাচা
 - "Wi-Fi আছে কিন্তু ইন্টারনেট নেই": foreground-এ কয়েকবার বাড়তে থাকা ফাঁকে চেষ্টা (৩, ৬, ১২, ৩০ সেকেন্ড)।
 - App background-এ গেলে সবকিছু থেমে যায়, ফিরে এলেই সঙ্গে সঙ্গে যাচাই করে।
 - Reference count করা: `NetworkGuard`, `StateView` বা `NetworkStatusBuilder` ব্যবহার করলেই চলে, dispose হলে সব বন্ধ।
-- ছোট সময়ের সংযোগ কাটায় (যেমন Wi-Fi থেকে mobile-এ যাওয়ার সময়) offline UI ঝলকায় না: `confirmOfflineAfter` (default ২ সেকেন্ড) পরেও খারাপ থাকলেই "offline" দেখায়।
+- ছোট সময়ের সংযোগ কাটায় (যেমন Wi-Fi থেকে mobile-এ যাওয়ার সময়) offline UI ঝলকায় না: `interfaceLostDelay` (৩০০ ms) / `confirmOfflineAfter` (১.২ সেকেন্ড) পরেও খারাপ থাকলেই "offline" দেখায়।
 
 **`runApp`-এর আগে একবার ঠিক করো:**
 
@@ -306,7 +402,7 @@ await NetworkMonitor.instance.recheck();            // এখনই যাচা
 NetworkMonitor.configure(const NetworkMonitorOptions(
   confirmOfflineAfter: Duration(seconds: 3),
   verifyInternet: true,                         // false হলে শুধু network interface দেখে (সবচেয়ে সস্তা)
-  // probe: NetworkProbes.http(),               // DNS-এর বদলে আসল HTTP যাচাই
+  // probe: NetworkProbes.http(),               // default TCP যাচাইয়ের বদলে আসল HTTP যাচাই
   // probe: () async => myApiIsReachable(),     // বা তোমার নিজের যাচাই
 ));
 ```

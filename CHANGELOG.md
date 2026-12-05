@@ -1,3 +1,25 @@
+## 3.7.0
+
+* **Faster offline detection.** Wi-Fi / data switched off is reported after only 300 ms (`interfaceLostDelay`);
+  "connected but no internet" after 1.2 s (`confirmOfflineAfter`). The default internet check is now a TCP
+  connect to public IPs (no DNS, no data) which fails almost instantly. New presets:
+  `NetworkMonitorOptions.instant()` (no waiting) and `.batterySaver()`. Optional `heartbeat` to catch a silently
+  dead connection, and `NetworkMonitor.instance.reportFailure()` for your HTTP error handler.
+* **8 premium built-in styles** for `NetworkGuard`: `card`, `glass`, `fullPage`, `banner`, `pill`, `toast`,
+  `snackbar`, `bottomSheet` (pulsing icon, frosted glass, progress line ...).
+* **Back online is fully optional and customizable**: show nothing (default), the built-in message
+  (`showBackOnline: true`), or a different design (`backOnline`, `backOnlineBuilder`, `backOnlineStyle`,
+  `backOnlinePlacement`, `backOnlineBlocking`, `backOnlineConfig`, `backOnlineDuration`).
+* Entrance animation per placement (slide from top / bottom, scale in the center).
+
+## 3.6.0
+
+* The simplest way to use `NetworkGuard`: design ONE widget and hand it over:
+  `NetworkGuard.popup / .fullScreen / .banner / .toast / .bottomSheet(offline: MyWidget(), child: child!)`
+  or `NetworkGuard(offline: MyWidget(), ...)`.
+* `NetworkGuardInfo.of(context)` inside your widget gives `retry`, `isRetrying`, `dismiss`, `offlineSince`.
+* `backOnline:` widget for the moment the connection returns (shown automatically when given).
+
 ## 3.5.0
 
 * `NetworkGuard`: show ANYTHING when the internet is gone - built-in looks (`card`, `banner`, `toast`,

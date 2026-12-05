@@ -24,7 +24,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  state_view_kit: ^3.5.0
+  state_view_kit: ^3.7.0
 ```
 
 From GitHub (before it is on pub.dev):
@@ -246,11 +246,44 @@ MaterialApp(
 )
 ```
 
+**The simplest way: design ONE widget and hand it to the package.**
+
+```dart
+MaterialApp(
+  builder: (context, child) => NetworkGuard.toast(   // popup, fullScreen, banner, toast, bottomSheet
+    offline: const MyNoInternetWidget(),             // YOUR widget
+    child: child!,
+  ),
+)
+
+class MyNoInternetWidget extends StatelessWidget {
+  const MyNoInternetWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final info = NetworkGuardInfo.of(context);       // retry, isRetrying, dismiss
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.wifi_off),
+        title: const Text('No internet'),
+        trailing: TextButton(
+          onPressed: info.isRetrying ? null : info.retry,
+          child: Text(info.isRetrying ? '...' : 'Retry'),
+        ),
+      ),
+    );
+  }
+}
+```
+
+Whatever you design is shown while the internet is gone and removed when it returns. Where it appears: `NetworkGuard.popup` (centered, blocks the app), `.fullScreen` (a whole page), `.banner` (top), `.toast` (bottom), `.bottomSheet`.
+Optional `backOnline: MyBackOnlineWidget()` is shown for a moment when the connection returns.
+
 **Pick a built-in look** and change its texts / icon:
 
 ```dart
 NetworkGuard(
-  style: NetworkGuardStyle.toast,        // card, banner, toast, bottomSheet
+  style: NetworkGuardStyle.toast,        // card, glass, fullPage, banner, pill, toast, snackbar, bottomSheet
   showBackOnline: true,                  // a short "Back online" message
   config: const StateMessageConfig(
     title: 'No connection',
@@ -278,6 +311,69 @@ NetworkGuard(
 
 Other options: `barrierColor`, `barrierBlur`, `dismissible`, `safeArea`, `transitionDuration`, `backOnlineBuilder`, `onStatusChanged`.
 
+**8 premium built-in styles** (`style:`):
+
+| Style | Look | App behind it |
+|---|---|---|
+| `card` (default) | centered card with a pulsing icon | blocked |
+| `glass` | frosted-glass card over a blurred screen | blocked |
+| `fullPage` | a whole page with a big pulsing icon | blocked |
+| `banner` | colored bar at the top | usable |
+| `pill` | small "Offline" pill with a pulsing dot at the top | usable |
+| `toast` | floating card at the bottom | usable |
+| `snackbar` | bar on the bottom edge with a progress line while retrying | usable |
+| `bottomSheet` | bottom sheet with a handle | blocked |
+
+**"Back online": show nothing, a message, or a different design.**
+
+```dart
+// 1. nothing at all (default)
+NetworkGuard(child: child!)
+
+// 2. the built-in "Back online" message
+NetworkGuard(showBackOnline: true, child: child!)
+
+// 3. a different design: a blocking card while offline, a green toast when back
+NetworkGuard(
+  style: NetworkGuardStyle.glass,
+  backOnlineStyle: NetworkGuardStyle.pill,
+  backOnlineConfig: const StateMessageConfig(title: 'Connected again'),
+  backOnlineDuration: const Duration(seconds: 3),
+  child: child!,
+)
+
+// 4. your own widgets for both
+NetworkGuard.popup(
+  offline: const MyNoInternetCard(),
+  backOnline: const MyWelcomeBackToast(),      // optional
+  child: child!,
+)
+
+// force "nothing" even if you gave a widget
+NetworkGuard(backOnline: const MyToast(), showBackOnline: false, child: child!)
+```
+
+Also `backOnlinePlacement`, `backOnlineBlocking`.
+
+**How fast does it notice? (and how to make it faster)**
+
+- Wi-Fi / mobile data switched off or airplane mode: about **300 ms** after Android / iOS report it.
+- Wi-Fi connected but no internet: about **1.2 s** (one failed check, then a second look).
+- The check is a tiny TCP connect to public IPs. No DNS, no data, and it fails almost instantly when there is no route.
+
+```dart
+// no waiting at all (a very short Wi-Fi <-> mobile switch may flash the offline UI)
+NetworkMonitor.configure(const NetworkMonitorOptions.instant());
+
+// the cheapest: network interface only
+NetworkMonitor.configure(const NetworkMonitorOptions.batterySaver());
+
+// also catch a silently dead connection (router lost its uplink) every 15 s while the app is open
+NetworkMonitor.configure(const NetworkMonitorOptions(heartbeat: Duration(seconds: 15)));
+```
+
+When no system event exists (the router silently loses its uplink), nothing can notice it instantly without checking regularly. Two ways: the `heartbeat` above, or call `NetworkMonitor.instance.reportFailure()` in your HTTP error handler (Dio interceptor, http catch) so a failed request triggers an immediate check. `StateView` already does this after an error.
+
 **Anywhere inside a screen:**
 
 ```dart
@@ -298,7 +394,7 @@ await NetworkMonitor.instance.recheck();            // check right now
 - "Wi-Fi without internet": a few foreground retries with growing delays (3 s, 6 s, 12 s, 30 s).
 - App in the background: everything is paused; it checks right away when the app returns.
 - Reference counted: it runs only while a `NetworkGuard`, `StateView` or `NetworkStatusBuilder` is using it, and everything is cancelled on dispose.
-- A short drop (for example a Wi-Fi to mobile switch) does not flash the offline UI: "offline" is shown only after `confirmOfflineAfter` (default 2 s).
+- A short drop (for example a Wi-Fi to mobile switch) does not flash the offline UI: "offline" is shown only after `interfaceLostDelay` (300 ms) / `confirmOfflineAfter` (1.2 s).
 
 **Tune it once, before `runApp`:**
 
@@ -306,7 +402,7 @@ await NetworkMonitor.instance.recheck();            // check right now
 NetworkMonitor.configure(const NetworkMonitorOptions(
   confirmOfflineAfter: Duration(seconds: 3),
   verifyInternet: true,                         // false = network interface only (cheapest)
-  // probe: NetworkProbes.http(),               // a real HTTP check instead of DNS
+  // probe: NetworkProbes.http(),               // a real HTTP check instead of the default TCP check
   // probe: () async => myApiIsReachable(),     // or your own check
 ));
 ```
