@@ -1,0 +1,9 @@
+# Stays on GitHub, is NOT uploaded to pub.dev.
+# (When a .pubignore exists, pub ignores .gitignore, so repeat its lines here.)
+.idea/
+*.iml
+.dart_tool/
+build/
+pubspec.lock
+.metadata
+tool/

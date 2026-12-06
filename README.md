@@ -20,37 +20,13 @@ It also ships a **custom loader** that can be a liquid orb, **Lottie, SVG, image
 
 ## Installation
 
-Add to `pubspec.yaml`:
-
-```yaml
-dependencies:
-  state_view_kit: ^3.8.1
-```
-
-From GitHub (before it is on pub.dev):
-
-```yaml
-dependencies:
-  state_view_kit:
-    git:
-      url: https://github.com/psbmlabs/state_view_kit.git
-```
-
-From a local folder:
-
-```yaml
-dependencies:
-  state_view_kit:
-    path: ../state_view_kit
-```
-
-Then run `flutter pub get` and import:
+See **[INSTALL.md](INSTALL.md)** for how to add the package (pub.dev, GitHub or a local folder) and the small one-time platform setup.
 
 ```dart
 import 'package:state_view_kit/state_view_kit.dart';
 ```
 
-Requires Flutter >= 3.27 (uses `Color.withValues`).
+Requires Flutter >= 3.27.
 
 ---
 

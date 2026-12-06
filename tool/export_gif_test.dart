@@ -51,26 +51,13 @@ Future<void> _loadFont() async {
 Widget _cell(String label, Color color, Widget child) {
   return Container(
     margin: const EdgeInsets.all(3),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(10),
-      border: Border.all(color: const Color(0xFFE6E8EE)),
-    ),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFE6E8EE)),),
     child: Column(
       children: [
         Expanded(child: Center(child: child)),
         Padding(
           padding: const EdgeInsets.only(bottom: 6, left: 2, right: 2),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: _tile * 0.085,
-              color: Color(0xFF444B5A),
-            ),
-          ),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Roboto', fontSize: _tile * 0.085, color: const Color(0xFF444B5A),),),
         ),
       ],
     ),
@@ -121,17 +108,7 @@ void main() {
                   children: [
                     SizedBox(
                       height: header,
-                      child: Center(
-                        child: Text(
-                          'state_view_kit  -  ${cells.length} loaders',
-                          style: const TextStyle(
-                            fontFamily: 'Roboto',
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF2D3142),
-                          ),
-                        ),
-                      ),
+                      child: Center(child: Text('state_view_kit  -  ${cells.length} loaders', style: const TextStyle(fontFamily: 'Roboto', fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF2D3142),),),),
                     ),
                     Expanded(
                       child: GridView.count(
@@ -154,17 +131,15 @@ void main() {
         if (f.path.endsWith('.png')) f.deleteSync();
       }
 
-      const frames = _fps * _seconds;
+      final frames = _fps * _seconds;
       final step = Duration(microseconds: (1000000 / _fps).round());
       for (int i = 0; i < frames; i++) {
         await tester.pump(step);
         await tester.runAsync(() async {
-          final boundary =
-              key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+          final boundary = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
           final image = await boundary.toImage(pixelRatio: _scale.toDouble());
           final data = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('${dir.path}/frame_${i.toString().padLeft(4, '0')}.png')
-              .writeAsBytesSync(data!.buffer.asUint8List());
+          File('${dir.path}/frame_${i.toString().padLeft(4, '0')}.png').writeAsBytesSync(data!.buffer.asUint8List());
         });
       }
       // ignore: avoid_print

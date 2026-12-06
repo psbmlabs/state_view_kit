@@ -1,8 +1,21 @@
 name: state_view_kit
-description: One widget to manage a whole screen's UI state - shimmer/custom loading, empty, error, offline, success, retry and animated transitions. Works with Future, Stream, Provider, BLoC and Riverpod.
-version: 3.8.1
-homepage: https://github.com/psbmlabs/state_view_kit
+description: One widget for every screen state - shimmer, loading, empty, error, offline, success and retry. Plus 109 loaders, pull to refresh and a no-internet guard.
+version: 3.8.2
 repository: https://github.com/psbmlabs/state_view_kit
+issue_tracker: https://github.com/psbmlabs/state_view_kit/issues
+
+# Up to 5 topics, used by pub.dev search.
+topics:
+  - loading
+  - shimmer
+  - offline
+  - pull-to-refresh
+  - skeleton
+
+# Add this after you create doc/loaders.gif (see PUBLISHING.md):
+# screenshots:
+#   - description: 'All 111 loaders, animated.'
+#     path: doc/loaders.gif
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -11,11 +24,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  connectivity_plus: ^6.1.0
+  connectivity_plus: ">=6.1.0 <8.0.0"
   lottie: ^3.1.2
   flutter_svg: ^2.0.10+1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_lints: ^6.0.0

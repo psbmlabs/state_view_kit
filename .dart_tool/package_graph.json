@@ -5,7 +5,7 @@
   "packages": [
     {
       "name": "state_view_kit",
-      "version": "3.8.1",
+      "version": "3.8.2",
       "dependencies": [
         "connectivity_plus",
         "flutter",
@@ -19,7 +19,7 @@
     },
     {
       "name": "flutter_lints",
-      "version": "4.0.0",
+      "version": "6.0.0",
       "dependencies": [
         "lints"
       ]
@@ -91,7 +91,7 @@
     },
     {
       "name": "lints",
-      "version": "4.0.0",
+      "version": "6.1.0",
       "dependencies": []
     },
     {

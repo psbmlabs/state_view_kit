@@ -1,3 +1,10 @@
+## 3.8.2
+
+* Ready for pub.dev: shorter description, `topics`, `issue_tracker`, `example/` app, `.pubignore`.
+* Dependencies: `connectivity_plus` now allows versions 6 and 7, `flutter_lints` 6.
+* Installation instructions live in `INSTALL.md` only (the README links to it).
+* Docs: platform setup (Android `INTERNET` permission, macOS entitlement).
+
 ## 3.8.1
 
 * Fix: `PullRefreshController` called the protected `notifyListeners()` from outside the class.

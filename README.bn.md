@@ -20,37 +20,13 @@
 
 ## ইনস্টল করার নিয়ম
 
-`pubspec.yaml`-এ যোগ করুন:
-
-```yaml
-dependencies:
-  state_view_kit: ^3.8.1
-```
-
-pub.dev-এ publish করার আগে GitHub থেকে:
-
-```yaml
-dependencies:
-  state_view_kit:
-    git:
-      url: https://github.com/psbmlabs/state_view_kit.git
-```
-
-Local folder থেকে:
-
-```yaml
-dependencies:
-  state_view_kit:
-    path: ../state_view_kit
-```
-
-তারপর `flutter pub get` চালান এবং import করুন:
+package যোগ করার নিয়ম (pub.dev, GitHub বা local folder) আর ছোট একবারের platform setup **[INSTALL.md](INSTALL.md)**-এ আছে।
 
 ```dart
 import 'package:state_view_kit/state_view_kit.dart';
 ```
 
-Flutter >= 3.27 লাগবে (`Color.withValues` ব্যবহার করা হয়েছে)।
+Flutter >= 3.27 লাগবে।
 
 ---
 
